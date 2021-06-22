@@ -168,8 +168,10 @@ nameservers :  addresses: [114.114.114.114] 可以用 114.114.114.114 也可以�
 最后是这样 <br>
 <br>
 <img width="569" alt="image" src="https://user-images.githubusercontent.com/1888585/122874693-dabe6300-d365-11eb-80ac-39ff52444848.png">
-<br><br>
+<br>
+执行 **netplan apply** 让配置生效
 
+<br><br>
 # 设置时区
 通过 **date **  查看一下系统时间<br>
 <img width="245" alt="image" src="https://user-images.githubusercontent.com/1888585/122878596-84075800-d36a-11eb-89be-6566b316d775.png"><br>
@@ -222,13 +224,70 @@ nameservers :  addresses: [114.114.114.114] 可以用 114.114.114.114 也可以�
 
 更新索引使其生效
 
+<br><br><br>
+# 安装Docker
 
+Docker官网 Ubuntu相关链接如下<br> 
+[https://docs.docker.com/engine/install/ubuntu/](https://docs.docker.com/engine/install/ubuntu/)
+<br>
+我们需要的是 **Ubuntu Focal 20.04 (LTS)** 这个版本<br>
+<img width="624" alt="image" src="https://user-images.githubusercontent.com/1888585/122884877-2591a800-d371-11eb-9eae-9b9be40727b1.png">
+<br><br>
+如果机器上有旧版本，可以通过下面命令来删除<br>
+**sudo apt-get remove docker docker-engine docker.io containerd runc**<br>
+<br><br>
+下面我们来用官方推荐的 Install using the repository 进行安装 <br>
+先更新一下现有的package <br>
+**sudo apt update** <br>
+再安装一些依赖的包 HTTPS相关<br>
+**sudo apt install apt-transport-https ca-certificates curl gnupg software-properties-common**<br>
+<img width="298" alt="image" src="https://user-images.githubusercontent.com/1888585/122885723-eb74d600-d371-11eb-9a97-f094945798a2.png">
+<br>
+执行时在安装**apt-transport-https**的时候有可能会出现错误提示
+**apt-transport-https : Depends: libapt-pkg5.0 (>= 1.1~exp15) but it is not going to be installed**<br>
+<img width="700" alt="image" src="https://user-images.githubusercontent.com/1888585/122888299-4e676c80-d374-11eb-832a-fca6d2ed40eb.png">
+<br>
+不要慌，通过 **apt list --installed** 命令能发现实际上是因为系统已经安装了更高版本的 libapt<br>
+<img width="538" alt="image" src="https://user-images.githubusercontent.com/1888585/122888866-d51c4980-d374-11eb-854c-be3f82f8e224.png">
+<br><br>
 
+下一步来添加Docker官方的GPG key<br>
+**`curl -fsSL https://download.docker.com/linux/ubuntu/gpg | sudo gpg --dearmor -o /usr/share/keyrings/docker-archive-keyring.gpg`**<br>
+<br>
+还没完，继续将源导到入系统中 <br>
+**`echo "deb [arch=arm64 signed-by=/usr/share/keyrings/docker-archive-keyring.gpg] https://download.docker.com/linux/ubuntu  $(lsb_release -cs) stable" | sudo tee /etc/apt/sources.list.d/docker.list > /dev/null`**
+<br><br>
 
+接下来就可以开始安装 Docker Engine 了 <br>
+<br>
+先执行 
+**sudo apt-get update** 
+把刚才添加的源更新 <br>
+<br>
+开始安装docker-ce<br>
+**sudo apt-get install docker-ce docker-ce-cli containerd.io**
+<br><br><br>
+# 替换Docker镜像源
+同样原因，我们需要把docker的镜像源换成国内镜像。<br>
+这里依旧使用科大的镜像源 [https://docker.mirrors.ustc.edu.cn](https://docker.mirrors.ustc.edu.cn)<br>
 
+操作方法<br>
+进入/etc/docker 去查找 daemon.json 并进行修改，如果没有这个文件就直接新建一个<br>
+**vi /etc/docker/daemon.json**
+内容如下<br>
+{<br>
+"registry-mirrors":["https://docker.mirrors.ustc.edu.cn"]<br>
+}<br>
+<br>
+<img width="400" alt="image" src="https://user-images.githubusercontent.com/1888585/122892892-65a85900-d378-11eb-8d94-6e8f30f657d8.png">
+<br><br>
 
-
-
+顺便设置一下docker随开机自启动<br>
+**systemctl enable docker**<br>
+重启docker<br>
+**systemctl restart docker**<br>
+查看状态<br>
+**systemctl status docker**<br>
 
 
 
