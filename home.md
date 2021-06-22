@@ -112,13 +112,13 @@ k3OS的中文官网<br>
 
 成功登陆后，会提示建议修改当前密码<br>
 输入当前密码(raspberry) 再输入两次新密码就可以了。<br>
-再次 ssh -p22 ubuntu@192.168.31.98 这次用新密码登录就可以了 
+<img width="600" alt="image" src="https://user-images.githubusercontent.com/1888585/122959107-9490f000-d3b5-11eb-98c4-02641a65d792.png"> 
 <br><br><br>
 
 
 # 开启root用户登录
 
-首先要说的是，Ubuntu发行版默认锁定了root用户，普通用户也是可以通过**sudo + 命令**来获取到root权限去执行命令。<br>
+首先要说的是，Debian(Raspdebian)和Ubuntu一样。在发行版默认锁定了root用户，普通用户也可以通过**sudo + 命令**来获取到root权限去执行命令。<br>
 如果希望继续使用普通用户账号的话，后面如果遇到权限不足的情况，命令前面请加上**sudo**<br>
 说一千道一万最终目的就是怕你把系统给玩儿坏了捅娄子。<br>
 但是在家自己折腾树莓派，就不用那么谨慎了。<br>
@@ -129,21 +129,23 @@ k3OS的中文官网<br>
 三思之后，我们最终走到了这一步。<br>
 
 **sudo su** 切换到 root 用户<br>
-<img width="315" alt="image" src="https://user-images.githubusercontent.com/1888585/122872557-33d8c780-d363-11eb-9643-df8749aef983.png">
+<img width="300" alt="image" src="https://user-images.githubusercontent.com/1888585/122960974-87c0cc00-d3b6-11eb-97fa-e8e9e2e1fbbc.png">
 <br><br>
 接着先要给root用户设置一个密码
 **passwd**
 <br>
-<img width="400" alt="image" src="https://user-images.githubusercontent.com/1888585/122873822-d3e32080-d364-11eb-9464-d8f20582871c.png">
+<img width="290" alt="image" src="https://user-images.githubusercontent.com/1888585/122961086-a4f59a80-d3b6-11eb-8504-c2aab1f3af2c.png">
 <br><br>
+先随手装个vim<br>
+**sudo apt install vim**<br><br>
 
 然后去修改sshd配置<br>
-**vi /etc/ssh/sshd_config**<br>
+**vim /etc/ssh/sshd_config**<br>
 
 找到 **PermitRootLogin prohibit-password** <br>
 
 修改为 **PermitRootLogin yes**<br>
-<img width="500" alt="image" src="https://user-images.githubusercontent.com/1888585/122873035-e0b34480-d363-11eb-9ad1-5c9b98fc78e1.png">
+<img width="300" alt="image" src="https://user-images.githubusercontent.com/1888585/122962916-6f51b100-d3b8-11eb-9bdc-c0efc6c1d420.png">
 <br><br>
 
 重启sshd<br>
@@ -151,7 +153,7 @@ k3OS的中文官网<br>
 **systemctl restart sshd**<br>
 
 退出登录，使用root账号密码重新登入<br>
-**ssh -p22 root@192.168.31.98**<br>
+**ssh -p22 root@192.168.31.178**<br>
 
 这下root用户就开启成功了 <br>
 
@@ -159,79 +161,84 @@ k3OS的中文官网<br>
 
 # 设置静态IP<br>
 这一步我们继续给这台树莓派设置一个静态IP<br>
-去编辑 netplan 配置文件<br>
-**vi /etc/netplan/50-cloud-init.yaml**<br>
-添加IP地址，网关，DNS 这里我设置为 192.168.31.81 以此为例<br>
-说明:<br>
-addresses: [192.168.31.81/24]  IP/24是子网掩码255.255.255.0<br>
-gateway4: 192.168.31.1 这是我的路由器地址<br>
-nameservers :  addresses: [114.114.114.114] 可以用 114.114.114.114 也可以用 8.8.8.8<br>
+去编辑 dhcpcd.conf 配置文件<br>
+**vim /etc/dhcpcd.conf**<br>
+找到下面这部分<br>
+`# Example static IP configuration:`<br>
+`#interface eth0`<br>
+`#static ip_address=192.168.0.10/24`<br>
+`#static ip6_address=fd51:42f8:caae:d92e::ff/64`<br>
+`#static routers=192.168.0.1`<br>
+`#static domain_name_servers=192.168.0.1 8.8.8.8 fd51:42f8:caae:d92e::1`<br>
+放开注释<br>
+修改 static ip_address=192.168.31.81/24  (IP/24是子网掩码255.255.255.0)<br>
+删掉 static ip6_address<br>
+修改 static routers=192.168.31.1 (这是我的路由器地址 也就是网关)<br>
+修改 static domain_name_servers=114.114.114.114 (也可以用 8.8.8.8)<br>
 <br>
-            addresses: [192.168.31.81/24]<br>
-            dhcp4: no<br>
-            gateway4: 192.168.31.1<br>
-            optional: true<br>
-            nameservers :<br>
-                    addresses: [114.114.114.114]<br>
+这段改完了是这样<br>
+`interface eth0`<br>
+`static ip_address=192.168.31.81/24`<br>
+`static routers=192.168.31.1`<br>
+`static domain_name_servers=114.114.114.114`<br>
 <br>
-最后是这样 <br>
+<img width="480" alt="image" src="https://user-images.githubusercontent.com/1888585/122966489-f8b6b280-d3bb-11eb-8b28-631a8efdfc37.png">
 <br>
-<img width="569" alt="image" src="https://user-images.githubusercontent.com/1888585/122874693-dabe6300-d365-11eb-80ac-39ff52444848.png">
-<br>
-执行 **netplan apply** 让配置生效
-
 <br><br>
 # 设置时区
 通过 **date**  查看一下系统时间<br>
-<img width="245" alt="image" src="https://user-images.githubusercontent.com/1888585/122878596-84075800-d36a-11eb-89be-6566b316d775.png"><br>
-目前是默认的 世界标准时间(UTC) 我们需要回到亚洲来
+<img width="256" alt="image" src="https://user-images.githubusercontent.com/1888585/122966195-9bbafc80-d3bb-11eb-904b-1719ba39e3eb.png"><br>
+目前是默认的 英国夏令时(BST) 我们需要回到亚洲来<br>
 执行 **tzselect** <br>
 选择 4(Asia) 9(China) 1(Beijing) 1(Yes)<br> 
-<img width="550" alt="image" src="https://user-images.githubusercontent.com/1888585/122879133-245d7c80-d36b-11eb-8684-0684a5747747.png">
+<img width="508" alt="image" src="https://user-images.githubusercontent.com/1888585/122966740-403d3e80-d3bc-11eb-9613-ccfd38ced95d.png">
 <br><br>
 还差一步<br>
 复制文件到/etc/localtime目录下<br>
 **cp /usr/share/zoneinfo/Asia/Shanghai  /etc/localtime**<br>
 再看一下 **date**<br>
-<img width="500" alt="image" src="https://user-images.githubusercontent.com/1888585/122879525-9209a880-d36b-11eb-906a-98ca236cfa71.png">
+<img width="228" alt="image" src="https://user-images.githubusercontent.com/1888585/122966845-64991b00-d3bc-11eb-96a2-92b2941852c8.png">
 <br>
 这就对了 <br><br>
 
 
 # 切换下载源<br><br>
 因为众所周知的网络原因，默认的下载源速度会很慢或无法访问。因此我们需要切换为国内的下载源。<br>
-**需要注意的是**，树莓派上的ubuntu系统需要的是 **ubuntu-ports** 镜像源<br>
-这里使用**中科大**的镜像地址 http://mirrors.ustc.edu.cn/ubuntu-ports <br>
-[Ubuntu Ports 源使用帮助](http://mirrors.ustc.edu.cn/help/ubuntu-ports.html)<br><br>
+**需要注意的是**，我们在树莓派4上装的Raspbian Buster系统需要的是 **64位（arm64版本）** 的源<br>
+这里使用**清华**的镜像地址<br>
+[https://mirrors.tuna.tsinghua.edu.cn](https://mirrors.tuna.tsinghua.edu.cn)<br><br>
 步骤如下：<br>
 **cd /etc/apt**<br>
 先备份一下<br>
 **cp sources.list ./sources.list.backup**<br>
 然后编辑 sources.list <br>
-**vi sources.list**<br>
+**vim sources.list**<br>
 <br>
-<img width="550" alt="image" src="https://user-images.githubusercontent.com/1888585/122876724-6b963e00-d368-11eb-8d99-b2e331519951.png">
+<img width="600" alt="image" src="https://user-images.githubusercontent.com/1888585/122968036-aececc00-d3bd-11eb-9c22-fbf36f1ccae4.png">
 <br>
 全换掉<br>
 替换内容如下 <br><br>
-`# 默认注释了源码仓库，如有需要可自行取消注释`<br>
-`deb https://mirrors.ustc.edu.cn/ubuntu-ports/ xenial main restricted universe multiverse`<br>
-`# deb-src https://mirrors.ustc.edu.cn/ubuntu-ports/ xenial main main restricted universe multiverse`<br>
-`deb https://mirrors.ustc.edu.cn/ubuntu-ports/ xenial-updates main restricted universe multiverse`<br>
-`# deb-src https://mirrors.ustc.edu.cn/ubuntu-ports/ xenial-updates main restricted universe multiverse`<br>
-`deb https://mirrors.ustc.edu.cn/ubuntu-ports/ xenial-backports main restricted universe multiverse`<br>
-`# deb-src https://mirrors.ustc.edu.cn/ubuntu-ports/ xenial-backports main restricted universe multiverse`<br>
-`deb https://mirrors.ustc.edu.cn/ubuntu-ports/ xenial-security main restricted universe multiverse`<br>
-`# deb-src https://mirrors.ustc.edu.cn/ubuntu-ports/ xenial-security main restricted universe multiverse`<br>
+`# 默认注释了源码镜像以提高 apt update 速度，如有需要可自行取消注释`<br>
+`deb https://mirrors.tuna.tsinghua.edu.cn/debian/ buster main contrib non-free`<br>
+`# deb-src https://mirrors.tuna.tsinghua.edu.cn/debian/ buster main contrib non-free`<br>
+`deb https://mirrors.tuna.tsinghua.edu.cn/debian/ buster-updates main contrib non-free`<br>
+`# deb-src https://mirrors.tuna.tsinghua.edu.cn/debian/ buster-updates main contrib non-free`<br>
+`deb https://mirrors.tuna.tsinghua.edu.cn/debian/ buster-backports main contrib non-free`
+`# deb-src https://mirrors.tuna.tsinghua.edu.cn/debian/ buster-backports main contrib non-free`<br>
+`deb https://mirrors.tuna.tsinghua.edu.cn/debian-security buster/updates main contrib non-free`<br>
+`# deb-src https://mirrors.tuna.tsinghua.edu.cn/debian-security buster/updates main contrib non-free`<br>
+
 <br>
-<img width="750" alt="image" src="https://user-images.githubusercontent.com/1888585/122876902-9d0f0980-d368-11eb-9505-971ff12a2f40.png">
-<br>
+<img width="700" alt="image" src="https://user-images.githubusercontent.com/1888585/122968181-d6259900-d3bd-11eb-92d9-dcdcdf98e845.png">
+<br><br>
 
-更改完 sources.list 之后执行 
 
-**sudo apt-get update**
+更改完 sources.list 之后执行 <br>
 
-更新索引使其生效
+**sudo apt update**<br>
+**sudo apt upgrade -y**<br><br>
+
+更新索引使其生效<br>
 
 <br><br><br>
 # 安装Docker
