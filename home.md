@@ -162,9 +162,18 @@ k3OS的中文官网<br>
 去编辑 netplan 配置文件<br>
 **vi /etc/netplan/50-cloud-init.yaml**<br>
 添加IP地址，网关，DNS 这里我设置为 192.168.31.81 以此为例<br>
+说明:<br>
 addresses: [192.168.31.81/24]  IP/24是子网掩码255.255.255.0<br>
 gateway4: 192.168.31.1 这是我的路由器地址<br>
 nameservers :  addresses: [114.114.114.114] 可以用 114.114.114.114 也可以用 8.8.8.8<br>
+<br>
+            addresses: [192.168.31.83/24]<br>
+            dhcp4: no<br>
+            gateway4: 192.168.31.1<br>
+            optional: true<br>
+            nameservers :<br>
+                    addresses: [114.114.114.114]<br>
+<br>
 最后是这样 <br>
 <br>
 <img width="569" alt="image" src="https://user-images.githubusercontent.com/1888585/122874693-dabe6300-d365-11eb-80ac-39ff52444848.png">
@@ -273,7 +282,7 @@ Docker官网 Ubuntu相关链接如下<br>
 
 操作方法<br>
 进入/etc/docker 去查找 daemon.json 并进行修改，如果没有这个文件就直接新建一个<br>
-**vi /etc/docker/daemon.json**
+**vi /etc/docker/daemon.json**<br>
 内容如下<br>
 {<br>
 "registry-mirrors":["https://docker.mirrors.ustc.edu.cn"]<br>
