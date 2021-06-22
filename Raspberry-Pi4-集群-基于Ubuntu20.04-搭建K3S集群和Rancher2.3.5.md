@@ -8,3 +8,17 @@ rancher os git官方 [https://github.com/rancher/os](https://github.com/rancher/
 **1.5.5**版提供了**rancheros-raspberry-pi64的镜像支持树莓派3**，但是同样**不支持树莓派4**.
 手里有树莓派3的朋友可以去尝试。
 地址在这里 [https://github.com/rancher/os/releases/download/v1.5.5/rancheros-raspberry-pi64.zip](https://github.com/rancher/os/releases/download/v1.5.5/rancheros-raspberry-pi64.zip)
+
+关于树莓派4玩家关于这个问题的讨论与挣扎在这里 [Cannot boot RancherOS on Raspberry Pi 4 #2875](https://github.com/rancher/os/issues/2875)
+
+期待未来能够早日在树莓派4上玩到rancherOS。
+
+另外，git评论中有人提到**基于K3S在Pi和其他IOT设备**上运行的另一个Rancher的项目——**k3OS**，有兴致的朋友可以自己去尝试。
+
+
+
+
+
+
+
+
