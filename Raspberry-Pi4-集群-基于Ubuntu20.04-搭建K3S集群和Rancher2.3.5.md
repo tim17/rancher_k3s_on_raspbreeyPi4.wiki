@@ -168,8 +168,10 @@ nameservers :  addresses: [114.114.114.114] 可以用 114.114.114.114 也可以�
 最后是这样 <br>
 <br>
 <img width="569" alt="image" src="https://user-images.githubusercontent.com/1888585/122874693-dabe6300-d365-11eb-80ac-39ff52444848.png">
-<br><br>
+<br>
+执行 **netplan apply** 让配置生效
 
+<br><br>
 # 设置时区
 通过 **date **  查看一下系统时间<br>
 <img width="245" alt="image" src="https://user-images.githubusercontent.com/1888585/122878596-84075800-d36a-11eb-89be-6566b316d775.png"><br>
@@ -245,7 +247,7 @@ Docker官网 Ubuntu相关链接如下<br>
 **apt-transport-https : Depends: libapt-pkg5.0 (>= 1.1~exp15) but it is not going to be installed**<br>
 <img width="700" alt="image" src="https://user-images.githubusercontent.com/1888585/122888299-4e676c80-d374-11eb-832a-fca6d2ed40eb.png">
 <br>
-不要慌，通过 `**apt list --installed**` 命令能发现实际上是因为系统已经安装了更高版本的 libapt<br>
+不要慌，通过 **apt list --installed** 命令能发现实际上是因为系统已经安装了更高版本的 libapt<br>
 <img width="538" alt="image" src="https://user-images.githubusercontent.com/1888585/122888866-d51c4980-d374-11eb-854c-be3f82f8e224.png">
 <br><br>
 
@@ -258,9 +260,11 @@ Docker官网 Ubuntu相关链接如下<br>
 
 接下来就可以开始安装 Docker Engine 了 <br>
 <br>
-先执行 **sudo apt-get update** 把刚才添加的源更新 <br>
+先执行 
+**sudo apt-get update** 
+把刚才添加的源更新 <br>
 <br>
-开始安装docker-ce
+开始安装docker-ce<br>
 **sudo apt-get install docker-ce docker-ce-cli containerd.io**
 <br><br><br>
 # 替换Docker镜像源
