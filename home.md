@@ -87,7 +87,7 @@ k3OS的中文官网<br>
 
 通过终端直接远程登录 默认的用户名就是ubuntu <br>
 
-**ssh -p22 ubuntu@192.168.31.98 **
+**ssh -p22 ubuntu@192.168.31.98**
 
 <br>
 顺便一提，如果这个IP之前使用SSH登陆过的话，会出现错误（接下来第一次登入另外三台树莓派的时候默认分配到了同一个地址就会遇到） <br>
@@ -170,7 +170,7 @@ nameservers :  addresses: [114.114.114.114] 可以用 114.114.114.114 也可以�
 
 <br><br>
 # 设置时区
-通过 **date **  查看一下系统时间<br>
+通过 **date**  查看一下系统时间<br>
 <img width="245" alt="image" src="https://user-images.githubusercontent.com/1888585/122878596-84075800-d36a-11eb-89be-6566b316d775.png"><br>
 目前是默认的 世界标准时间(UTC) 我们需要回到亚洲来
 执行 **tzselect** <br>
