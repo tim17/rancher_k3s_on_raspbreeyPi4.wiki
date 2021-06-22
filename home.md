@@ -223,7 +223,7 @@ k3OS的中文官网<br>
 `# deb-src https://mirrors.tuna.tsinghua.edu.cn/debian/ buster main contrib non-free`<br>
 `deb https://mirrors.tuna.tsinghua.edu.cn/debian/ buster-updates main contrib non-free`<br>
 `# deb-src https://mirrors.tuna.tsinghua.edu.cn/debian/ buster-updates main contrib non-free`<br>
-`deb https://mirrors.tuna.tsinghua.edu.cn/debian/ buster-backports main contrib non-free`
+`deb https://mirrors.tuna.tsinghua.edu.cn/debian/ buster-backports main contrib non-free`<br>
 `# deb-src https://mirrors.tuna.tsinghua.edu.cn/debian/ buster-backports main contrib non-free`<br>
 `deb https://mirrors.tuna.tsinghua.edu.cn/debian-security buster/updates main contrib non-free`<br>
 `# deb-src https://mirrors.tuna.tsinghua.edu.cn/debian-security buster/updates main contrib non-free`<br>
@@ -232,6 +232,17 @@ k3OS的中文官网<br>
 <img width="700" alt="image" src="https://user-images.githubusercontent.com/1888585/122968181-d6259900-d3bd-11eb-92d9-dcdcdf98e845.png">
 <br><br>
 
+
+
+
+
+
+
+<br>还有一处<br>
+**vim /etc/apt/sources.list.d/raspi.list**
+<br><br>
+内容替换为<br> `deb http://mirrors.tuna.tsinghua.edu.cn/raspberrypi/ buster main ui`
+<br><br>
 
 更改完 sources.list 之后执行 <br>
 
@@ -243,11 +254,11 @@ k3OS的中文官网<br>
 <br><br><br>
 # 安装Docker
 
-Docker官网 Ubuntu相关链接如下<br> 
-[https://docs.docker.com/engine/install/ubuntu/](https://docs.docker.com/engine/install/ubuntu/)
+Docker官网 **Debian**相关链接如下<br> 
+[https://docs.docker.com/engine/install/debian/](https://docs.docker.com/engine/install/debian/)
 <br>
-我们需要的是 **Ubuntu Focal 20.04 (LTS)** 这个版本<br>
-<img width="624" alt="image" src="https://user-images.githubusercontent.com/1888585/122884877-2591a800-d371-11eb-9eae-9b9be40727b1.png">
+我们需要的 **Raspbian Buster** 这个版本也在这里了<br>
+<img width="746" alt="image" src="https://user-images.githubusercontent.com/1888585/122969915-cd35c700-d3bf-11eb-98f3-ce8b29ce1719.png">
 <br><br>
 如果机器上有旧版本，可以通过下面命令来删除<br>
 **sudo apt-get remove docker docker-engine docker.io containerd runc**<br>
@@ -256,22 +267,15 @@ Docker官网 Ubuntu相关链接如下<br>
 先更新一下现有的package <br>
 **sudo apt update** <br>
 再安装一些依赖的包 HTTPS相关<br>
-**sudo apt install apt-transport-https ca-certificates curl gnupg software-properties-common**<br>
-<img width="298" alt="image" src="https://user-images.githubusercontent.com/1888585/122885723-eb74d600-d371-11eb-9a97-f094945798a2.png">
-<br>
-执行时在安装**apt-transport-https**的时候有可能会出现错误提示
-**apt-transport-https : Depends: libapt-pkg5.0 (>= 1.1~exp15) but it is not going to be installed**<br>
-<img width="700" alt="image" src="https://user-images.githubusercontent.com/1888585/122888299-4e676c80-d374-11eb-832a-fca6d2ed40eb.png">
-<br>
-不要慌，通过 **apt list --installed** 命令能发现实际上是因为系统已经安装了更高版本的 libapt<br>
-<img width="538" alt="image" src="https://user-images.githubusercontent.com/1888585/122888866-d51c4980-d374-11eb-854c-be3f82f8e224.png">
+**sudo apt-get install  apt-transport-https  ca-certificates  curl  gnupg  lsb-release**<br>
+<img width="800" alt="image" src="https://user-images.githubusercontent.com/1888585/122970259-40d7d400-d3c0-11eb-822c-a6974ccb43e6.png">
 <br><br>
 
 下一步来添加Docker官方的GPG key<br>
-**`curl -fsSL https://download.docker.com/linux/ubuntu/gpg | sudo gpg --dearmor -o /usr/share/keyrings/docker-archive-keyring.gpg`**<br>
+**`curl -fsSL https://download.docker.com/linux/debian/gpg | sudo gpg --dearmor -o /usr/share/keyrings/docker-archive-keyring.gpg`**<br>
 <br>
 还没完，继续将源导到入系统中 <br>
-**`echo "deb [arch=arm64 signed-by=/usr/share/keyrings/docker-archive-keyring.gpg] https://download.docker.com/linux/ubuntu  $(lsb_release -cs) stable" | sudo tee /etc/apt/sources.list.d/docker.list > /dev/null`**
+**`echo "deb [arch=arm64 signed-by=/usr/share/keyrings/docker-archive-keyring.gpg] https://download.docker.com/linux/debian  $(lsb_release -cs) stable" | sudo tee /etc/apt/sources.list.d/docker.list > /dev/null`**
 <br><br>
 
 接下来就可以开始安装 Docker Engine 了 <br>
@@ -285,11 +289,11 @@ Docker官网 Ubuntu相关链接如下<br>
 <br><br><br>
 # 替换Docker镜像源
 同样原因，我们需要把docker的镜像源换成国内镜像。<br>
-这里依旧使用科大的镜像源 [https://docker.mirrors.ustc.edu.cn](https://docker.mirrors.ustc.edu.cn)<br>
+这里使用科大的镜像源 [https://docker.mirrors.ustc.edu.cn](https://docker.mirrors.ustc.edu.cn)<br>
 
 操作方法<br>
 进入/etc/docker 去查找 daemon.json 并进行修改，如果没有这个文件就直接新建一个<br>
-**vi /etc/docker/daemon.json**<br>
+**vim /etc/docker/daemon.json**<br>
 内容如下<br>
 {<br>
 "registry-mirrors":["https://docker.mirrors.ustc.edu.cn"]<br>
