@@ -118,15 +118,15 @@ k3OS的中文官网
 
 # 开启root用户登录
 
-首先要说的是，Ubuntu发行版默认锁定了root用户，普通用户也是可以通过** sudo + 命令 **来获取到root权限去执行命令。
-如果希望继续使用普通用户账号的话，后面如果遇到权限不足的情况，命令前面请加上** sudo **
-说一千道一万最终目的就是怕你把系统给玩儿坏了捅娄子。
-但是在家自己折腾树莓派，就不用那么谨慎了。
+首先要说的是，Ubuntu发行版默认锁定了root用户，普通用户也是可以通过**sudo + 命令**来获取到root权限去执行命令。<br>
+如果希望继续使用普通用户账号的话，后面如果遇到权限不足的情况，命令前面请加上**sudo**<br>
+说一千道一万最终目的就是怕你把系统给玩儿坏了捅娄子。<br>
+但是在家自己折腾树莓派，就不用那么谨慎了。<br>
 
-总之，先看看这篇文章，接受一下**生产安全教育**。
-[Ubuntu 中的 root 用户：你应该知道的重要事情](https://zhuanlan.zhihu.com/p/104469251)
-
-三思之后，我们最终走到了这一步。
+总之，先看看这篇文章，接受一下**生产安全教育**。<br>
+[Ubuntu 中的 root 用户：你应该知道的重要事情](https://zhuanlan.zhihu.com/p/104469251)<br>
+<br>
+三思之后，我们最终走到了这一步。<br>
 
 **sudo su** 切换到 root 用户<br>
 <img width="315" alt="image" src="https://user-images.githubusercontent.com/1888585/122872557-33d8c780-d363-11eb-9643-df8749aef983.png">
@@ -137,23 +137,23 @@ k3OS的中文官网
 <img width="400" alt="image" src="https://user-images.githubusercontent.com/1888585/122873822-d3e32080-d364-11eb-9464-d8f20582871c.png">
 <br><br>
 
-然后去修改sshd配置
-**vi /etc/ssh/sshd_config**
+然后去修改sshd配置<br>
+**vi /etc/ssh/sshd_config**<br>
 
-找到 **PermitRootLogin prohibit-password** 
+找到 **PermitRootLogin prohibit-password** <br>
 
 修改为 **PermitRootLogin yes**<br>
 <img width="500" alt="image" src="https://user-images.githubusercontent.com/1888585/122873035-e0b34480-d363-11eb-9ad1-5c9b98fc78e1.png">
 <br><br>
 
-重启sshd
+重启sshd<br>
 
-**systemctl restart sshd**
+**systemctl restart sshd**<br>
 
-退出登录，使用root账号密码重新登入
-**ssh -p22 root@192.168.31.98**
+退出登录，使用root账号密码重新登入<br>
+**ssh -p22 root@192.168.31.98**<br>
 
-这下root用户就开启成功了 
+这下root用户就开启成功了 <br>
 
 
 
@@ -162,9 +162,18 @@ k3OS的中文官网
 去编辑 netplan 配置文件<br>
 **vi /etc/netplan/50-cloud-init.yaml**<br>
 添加IP地址，网关，DNS 这里我设置为 192.168.31.81 以此为例<br>
+说明:<br>
 addresses: [192.168.31.81/24]  IP/24是子网掩码255.255.255.0<br>
 gateway4: 192.168.31.1 这是我的路由器地址<br>
 nameservers :  addresses: [114.114.114.114] 可以用 114.114.114.114 也可以用 8.8.8.8<br>
+<br>
+            addresses: [192.168.31.81/24]<br>
+            dhcp4: no<br>
+            gateway4: 192.168.31.1<br>
+            optional: true<br>
+            nameservers :<br>
+                    addresses: [114.114.114.114]<br>
+<br>
 最后是这样 <br>
 <br>
 <img width="569" alt="image" src="https://user-images.githubusercontent.com/1888585/122874693-dabe6300-d365-11eb-80ac-39ff52444848.png">
@@ -173,7 +182,7 @@ nameservers :  addresses: [114.114.114.114] 可以用 114.114.114.114 也可以�
 
 <br><br>
 # 设置时区
-通过 **date **  查看一下系统时间<br>
+通过 **date**  查看一下系统时间<br>
 <img width="245" alt="image" src="https://user-images.githubusercontent.com/1888585/122878596-84075800-d36a-11eb-89be-6566b316d775.png"><br>
 目前是默认的 世界标准时间(UTC) 我们需要回到亚洲来
 执行 **tzselect** <br>
@@ -191,7 +200,7 @@ nameservers :  addresses: [114.114.114.114] 可以用 114.114.114.114 也可以�
 
 # 切换下载源<br><br>
 因为众所周知的网络原因，默认的下载源速度会很慢或无法访问。因此我们需要切换为国内的下载源。<br>
-可以在各镜像网站上找到国内下载源，**需要注意的是**，树莓派上的ubuntu系统需要的是 **ubuntu-ports** 镜像源<br>
+**需要注意的是**，树莓派上的ubuntu系统需要的是 **ubuntu-ports** 镜像源<br>
 这里使用**中科大**的镜像地址 http://mirrors.ustc.edu.cn/ubuntu-ports <br>
 [Ubuntu Ports 源使用帮助](http://mirrors.ustc.edu.cn/help/ubuntu-ports.html)<br><br>
 步骤如下：<br>
@@ -273,7 +282,7 @@ Docker官网 Ubuntu相关链接如下<br>
 
 操作方法<br>
 进入/etc/docker 去查找 daemon.json 并进行修改，如果没有这个文件就直接新建一个<br>
-**vi /etc/docker/daemon.json**
+**vi /etc/docker/daemon.json**<br>
 内容如下<br>
 {<br>
 "registry-mirrors":["https://docker.mirrors.ustc.edu.cn"]<br>
@@ -288,12 +297,6 @@ Docker官网 Ubuntu相关链接如下<br>
 **systemctl restart docker**<br>
 查看状态<br>
 **systemctl status docker**<br>
-
-
-
-
-
-
 
 
 
