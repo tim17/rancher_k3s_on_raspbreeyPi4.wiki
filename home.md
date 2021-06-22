@@ -83,28 +83,28 @@ k3OS的中文官网<br>
 最简单的方式可以直接从路由器里找到这台新接入的设备<br>
 <img width="800" alt="image" src="https://user-images.githubusercontent.com/1888585/122868543-a8a90300-d35d-11eb-982c-e3fee940793b.png">
 <br><br>
-以上面从路由里看到的IP为例
+以上面从路由里看到的IP为例<br>
 
-通过终端直接远程登录 默认的用户名就是ubuntu 
+通过终端直接远程登录 默认的用户名就是ubuntu <br>
 
 **ssh -p22 ubuntu@192.168.31.98 **
 
+<br>
+顺便一提，如果这个IP之前使用SSH登陆过的话，会出现错误（接下来第一次登入另外三台树莓派的时候默认分配到了同一个地址就会遇到） <br>
 
-顺便一提，如果这个IP之前使用SSH登陆过的话，会出现错误（接下来第一次登入另外三台树莓派的时候默认分配到了同一个地址就会遇到） 
+**ECDSA host key for 192.168.31.98 has changed and you have requested strict checking.**<br>
+**Host key verification failed.**<br>
 
-**ECDSA host key for 192.168.31.98 has changed and you have requested strict checking.**
-**Host key verification failed.**
+这是因为当前这台机器保留了上一次登录的目标服务器的缓存和公钥，清除就好<br>
 
-这是因为当前这台机器保留了上一次登录的目标服务器的缓存和公钥，清除就好
+终端执行命令  **ssh-keygen -R 192.168.31.98**<br>
 
-终端执行命令  **ssh-keygen -R 192.168.31.98**
-
-回到 **ssh -p22 ubuntu@192.168.31.98** 这里
+回到 **ssh -p22 ubuntu@192.168.31.98** 这里<br>
 
 登录时会给你一个新的 ECDSA key 输入 yes 继续<br>
 <img width="643" alt="image" src="https://user-images.githubusercontent.com/1888585/122870505-52898f00-d360-11eb-8452-608cedeed325.png">
 <br><br>
-首次登陆的默认密码也是 ubuntu
+首次登陆的默认密码也是 ubuntu<br>
 
 成功登陆后，立刻要求修改当前密码<br>
 <img width="518" alt="image" src="https://user-images.githubusercontent.com/1888585/122870698-967c9400-d360-11eb-91fe-d1a896a66fab.png">
@@ -115,15 +115,15 @@ k3OS的中文官网<br>
 
 # 开启root用户登录
 
-首先要说的是，Ubuntu发行版默认锁定了root用户，普通用户也是可以通过** sudo + 命令 **来获取到root权限去执行命令。
-如果希望继续使用普通用户账号的话，后面如果遇到权限不足的情况，命令前面请加上** sudo **
-说一千道一万最终目的就是怕你把系统给玩儿坏了捅娄子。
-但是在家自己折腾树莓派，就不用那么谨慎了。
+首先要说的是，Ubuntu发行版默认锁定了root用户，普通用户也是可以通过**sudo + 命令**来获取到root权限去执行命令。<br>
+如果希望继续使用普通用户账号的话，后面如果遇到权限不足的情况，命令前面请加上**sudo**<br>
+说一千道一万最终目的就是怕你把系统给玩儿坏了捅娄子。<br>
+但是在家自己折腾树莓派，就不用那么谨慎了。<br>
 
-总之，先看看这篇文章，接受一下**生产安全教育**。
-[Ubuntu 中的 root 用户：你应该知道的重要事情](https://zhuanlan.zhihu.com/p/104469251)
-
-三思之后，我们最终走到了这一步。
+总之，先看看这篇文章，接受一下**生产安全教育**。<br>
+[Ubuntu 中的 root 用户：你应该知道的重要事情](https://zhuanlan.zhihu.com/p/104469251)<br>
+<br>
+三思之后，我们最终走到了这一步。<br>
 
 **sudo su** 切换到 root 用户<br>
 <img width="315" alt="image" src="https://user-images.githubusercontent.com/1888585/122872557-33d8c780-d363-11eb-9643-df8749aef983.png">
@@ -134,23 +134,23 @@ k3OS的中文官网<br>
 <img width="400" alt="image" src="https://user-images.githubusercontent.com/1888585/122873822-d3e32080-d364-11eb-9464-d8f20582871c.png">
 <br><br>
 
-然后去修改sshd配置
-**vi /etc/ssh/sshd_config**
+然后去修改sshd配置<br>
+**vi /etc/ssh/sshd_config**<br>
 
-找到 **PermitRootLogin prohibit-password** 
+找到 **PermitRootLogin prohibit-password** <br>
 
 修改为 **PermitRootLogin yes**<br>
 <img width="500" alt="image" src="https://user-images.githubusercontent.com/1888585/122873035-e0b34480-d363-11eb-9ad1-5c9b98fc78e1.png">
 <br><br>
 
-重启sshd
+重启sshd<br>
 
-**systemctl restart sshd**
+**systemctl restart sshd**<br>
 
-退出登录，使用root账号密码重新登入
-**ssh -p22 root@192.168.31.98**
+退出登录，使用root账号密码重新登入<br>
+**ssh -p22 root@192.168.31.98**<br>
 
-这下root用户就开启成功了 
+这下root用户就开启成功了 <br>
 
 
 
