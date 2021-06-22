@@ -1,4 +1,4 @@
-# Raspberry Pi4 集群 基于Ubuntu20.04 搭建K3S集群和Rancher2.3.5
+# Raspberry Pi4 集群 基于Raspbian Buster 搭建K3S集群和Rancher2.3.5
 
 ## 写在前面
 设备使用的是4台树莓派4B 8G版<br>
@@ -30,13 +30,13 @@ k3OS的中文官网<br>
 ## 正式开始
 
 # 往SD卡上刷系统
-首先，我在树莓派4上最终烧录的系统是 Ubuntu Server 20.04.2 LTS<br>
-
-下载地址在这里 [https://ubuntu.com/download/raspberry-pi](https://ubuntu.com/download/raspberry-pi)<br>
-<img width="800" alt="image" src="https://user-images.githubusercontent.com/1888585/122865175-82cd2f80-d358-11eb-8937-f27e708d0182.png">
-<br>
-
-工具使用官方的imager或者balena的etcher都可以，etcher会快一些<br>
+首先，我在树莓派4上最终烧录的系统是 Raspbian Buster <br>
+通过这个链接进去找最新的镜像来下载<br>
+[http://downloads.raspberrypi.org/raspios_arm64/images/](http://downloads.raspberrypi.org/raspios_arm64/images/)<br>
+我们这里用到的是这个 [2021-05-07-raspios-buster-arm64](http://downloads.raspberrypi.org/raspios_arm64/images/raspios_arm64-2021-05-28/2021-05-07-raspios-buster-arm64.zip)<br>
+<img width="500" alt="image" src="https://user-images.githubusercontent.com/1888585/122952907-e4b98380-d3b0-11eb-9c1e-bfc8c64a4e19.png">
+<br><br>
+烧录工具使用官方的imager或者balena的etcher都可以，etcher会快一些<br>
 
 下载地址<br>
 
@@ -64,54 +64,54 @@ k3OS的中文官网<br>
 <br>
 3、烧录 (确认后会要求输入一次密码)
 <br>
-<img width="600" alt="image" src="https://user-images.githubusercontent.com/1888585/122866132-0f2c2200-d35a-11eb-9699-5700e6a2514f.png">
+<img width="600" alt="image" src="https://user-images.githubusercontent.com/1888585/122953843-850fa800-d3b1-11eb-9b79-b40b90f420cc.png">
 <br><br>
 等几分钟就好 
 <br><br>
-<img width="600" alt="image" src="https://user-images.githubusercontent.com/1888585/122866338-5c0ff880-d35a-11eb-81ce-1f2e7fcf92be.png">
+<img width="600" alt="image" src="https://user-images.githubusercontent.com/1888585/122954005-a83a5780-d3b1-11eb-893e-742da2bff429.png">
 <br><br>
 这就算弄好了 
 <br><br>
-<img width="600" alt="image" src="https://user-images.githubusercontent.com/1888585/122867802-a7c3a180-d35c-11eb-9cbe-467048fec90c.png">
+<img width="600" alt="image" src="https://user-images.githubusercontent.com/1888585/122955761-f69c2600-d3b2-11eb-967f-006af791e863.png">
 <br><br>
+别急着拔掉SD卡，还差一步<br>
+在SD卡的根目录下创建一个命名为ssh的空文件<br>
+只要有这个文件，系统启动的时候就会自动开启ssh<br>
+<img width="600" alt="image" src="https://user-images.githubusercontent.com/1888585/122956223-63172500-d3b3-11eb-80fc-4ca7d29acb56.png">
 <br><br>
 
-# 进入Ubuntu
+# 进入Raspbian Buster
 
-系统刷好之后，给树莓派插上SD卡。
-无屏幕的情况下，直接插上电源和网线其实就可以直接通过终端SSH访问了 
+系统刷好之后，给树莓派插上SD卡。<br>
+无屏幕的情况下，有了刚才在系统boot目录下放进去的ssh空文件，这时候直接插上电源和网线就可以直接通过终端SSH访问了 <br><br>
 
-但是首先我们要知道它自动获取的IP地址
+但是首先我们要知道它自动获取的IP地址<br>
 最简单的方式可以直接从路由器里找到这台新接入的设备<br>
-<img width="800" alt="image" src="https://user-images.githubusercontent.com/1888585/122868543-a8a90300-d35d-11eb-982c-e3fee940793b.png">
+<img width="600" alt="image" src="https://user-images.githubusercontent.com/1888585/122957073-27308f80-d3b4-11eb-8b1a-dde2c1853804.png">
 <br><br>
 以上面从路由里看到的IP为例<br>
 
-通过终端直接远程登录 默认的用户名就是ubuntu <br>
+通过终端直接远程登录 默认的用户名就是pi <br>
 
-**ssh -p22 ubuntu@192.168.31.98**
+**ssh -p22 pi@192.168.31.178**
 
 <br>
 顺便一提，如果这个IP之前使用SSH登陆过的话，会出现错误（接下来第一次登入另外三台树莓派的时候默认分配到了同一个地址就会遇到） <br>
 
-**ECDSA host key for 192.168.31.98 has changed and you have requested strict checking.**<br>
+**ECDSA host key for 192.168.31.178 has changed and you have requested strict checking.**<br>
 **Host key verification failed.**<br>
 
 这是因为当前这台机器保留了上一次登录的目标服务器的缓存和公钥，清除就好<br>
 
-终端执行命令  **ssh-keygen -R 192.168.31.98**<br>
+终端执行命令  **ssh-keygen -R 192.168.31.178**<br>
 
-回到 **ssh -p22 ubuntu@192.168.31.98** 这里<br>
+回到 **ssh -p22 pi@192.168.31.178** 这里<br>
 
-登录时会给你一个新的 ECDSA key 输入 yes 继续<br>
-<img width="643" alt="image" src="https://user-images.githubusercontent.com/1888585/122870505-52898f00-d360-11eb-8452-608cedeed325.png">
-<br><br>
-首次登陆的默认密码也是 ubuntu<br>
+登录时会给你一个新的 ECDSA key 输入 **yes** 继续<br>
+首次登陆的默认密码是 raspberry<br>
 
-成功登陆后，立刻要求修改当前密码<br>
-<img width="518" alt="image" src="https://user-images.githubusercontent.com/1888585/122870698-967c9400-d360-11eb-91fe-d1a896a66fab.png">
-<br>
-输入当前密码(ubuntu) 再输入两次新密码，然后会自动登出。<br>
+成功登陆后，会提示建议修改当前密码<br>
+输入当前密码(raspberry) 再输入两次新密码就可以了。<br>
 再次 ssh -p22 ubuntu@192.168.31.98 这次用新密码登录就可以了 
 <br><br><br>
 
