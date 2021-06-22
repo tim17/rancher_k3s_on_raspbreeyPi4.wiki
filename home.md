@@ -2,7 +2,8 @@
 
 ## 写在前面
 设备使用的是4台树莓派4B 8G版<br>
-原本是想在树莓派中直接烧录**rancherOS**，但是烧录之后无法启动。google了一下发现截止到当前版本**1.5.8**，**官方的镜像并不能支持树莓派4**。<br>
+原本是想在树莓派中直接烧录**rancherOS**，但是烧录之后无法启动。<br>
+google了一下发现截止到当前版本**1.5.8**，**官方的镜像并不能支持树莓派4**。<br>
 rancher os git官方 [https://github.com/rancher/os](https://github.com/rancher/os)<br>
 
 **1.5.5**版提供了**rancheros-raspberry-pi64的镜像支持树莓派3**，但是同样**不支持树莓派4**.<br>
@@ -13,7 +14,8 @@ rancher os git官方 [https://github.com/rancher/os](https://github.com/rancher/
 
 期待未来能够早日在树莓派4上玩到rancherOS。<br>
 
-另外，git评论中有人提到**基于K3S在Pi和其他IOT设备**上运行的另一个Rancher的项目——**k3OS**，有兴致的朋友可以自己去尝试。<br>
+另外，git评论中有人提到**基于K3S在Pi和其他IOT设备**上运行的另一个Rancher的项目——**k3OS**<br>
+有兴致的朋友可以自己去尝试。<br>
 <img width="800" alt="image" src="https://user-images.githubusercontent.com/1888585/122863172-ea817b80-d354-11eb-9525-2960fa34e266.png">
 <br><br>
 
@@ -109,7 +111,8 @@ k3OS的中文官网<br>
 成功登陆后，立刻要求修改当前密码<br>
 <img width="518" alt="image" src="https://user-images.githubusercontent.com/1888585/122870698-967c9400-d360-11eb-91fe-d1a896a66fab.png">
 <br>
-输入当前密码(ubuntu) 再输入两次新密码，然后会自动登出，再次 ssh -p22 ubuntu@192.168.31.98 这次用新密码登录就可以了 
+输入当前密码(ubuntu) 再输入两次新密码，然后会自动登出。<br>
+再次 ssh -p22 ubuntu@192.168.31.98 这次用新密码登录就可以了 
 <br><br><br>
 
 
@@ -188,7 +191,7 @@ nameservers :  addresses: [114.114.114.114] 可以用 114.114.114.114 也可以�
 
 # 切换下载源<br><br>
 因为众所周知的网络原因，默认的下载源速度会很慢或无法访问。因此我们需要切换为国内的下载源。<br>
-可以在各镜像网站上找到国内下载源，**需要注意的是**，树莓派上的ubuntu系统需要的是 **ubuntu-ports** 镜像源<br>
+**需要注意的是**，树莓派上的ubuntu系统需要的是 **ubuntu-ports** 镜像源<br>
 这里使用**中科大**的镜像地址 http://mirrors.ustc.edu.cn/ubuntu-ports <br>
 [Ubuntu Ports 源使用帮助](http://mirrors.ustc.edu.cn/help/ubuntu-ports.html)<br><br>
 步骤如下：<br>
