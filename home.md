@@ -167,7 +167,7 @@ addresses: [192.168.31.81/24]  IP/24是子网掩码255.255.255.0<br>
 gateway4: 192.168.31.1 这是我的路由器地址<br>
 nameservers :  addresses: [114.114.114.114] 可以用 114.114.114.114 也可以用 8.8.8.8<br>
 <br>
-            addresses: [192.168.31.83/24]<br>
+            addresses: [192.168.31.81/24]<br>
             dhcp4: no<br>
             gateway4: 192.168.31.1<br>
             optional: true<br>
