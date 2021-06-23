@@ -1,7 +1,8 @@
 # Raspberry Pi4 集群 基于Raspbian Buster 搭建K3S集群和Rancher2.3.5
 
 ## 写在前面
-设备使用的是4台树莓派4B 8G版<br>
+设备使用的是4台树莓派4B8G版<br>
+<img width="800" alt="image" src="https://user-images.githubusercontent.com/1888585/123137313-68916f80-d486-11eb-9b67-f62ebca2df54.png"><br><br>
 原本是想在树莓派中直接烧录**rancherOS**，但是烧录之后无法启动。<br>
 google了一下发现截止到当前版本**1.5.8**，**官方的镜像并不能支持树莓派4**。<br>
 rancher os git官方 [https://github.com/rancher/os](https://github.com/rancher/os)<br>
@@ -308,8 +309,10 @@ Docker官网 **Debian**相关链接如下<br>
 **systemctl restart docker**<br>
 查看状态<br>
 **systemctl status docker**<br>
-
-
+<br><br><br>
+对4台树莓派进行同样的操作，静态IP按顺序设置好。<br>
+至此，我们的系统环境就搭建完成了。<br>
+下面开始进入容器服务集群的搭建。<br><br><br>
 
 
 
