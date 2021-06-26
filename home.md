@@ -332,12 +332,11 @@ Docker官网 **Debian**相关链接如下<br>
 官方脚本分别安装在各节点主机上之后，可以根据实际需要进行配置后各自启动为Server(Master)或Agent(Worker)。<br>
 这里我们为了省事，直接在脚本后加上简单的参数，分别在各台主机上通过脚本直接安装和启动。<br><br>
 
-**启动 K3S Server(Master)**
-在用来做Master的主机上直接执行 <br>
-**curl -sfL http://rancher-mirror.cnrancher.com/k3s/k3s-install.sh | INSTALL_K3S_MIRROR=cn K3S_NODE_NAME=pi1 sh -**
+**启动 K3S Server(Master)**<br>
+在用来做Master的主机上直接执行<br>
+**`curl -sfL http://rancher-mirror.cnrancher.com/k3s/k3s-install.sh | INSTALL_K3S_MIRROR=cn K3S_NODE_NAME=pi1 sh -`**
 这里使用的是官方的国内地址<br>
 参数中加了个K3S_NODE_NAME,也就是这台节点的名字<br><br>
-
 <img width="700" alt="image" src="https://user-images.githubusercontent.com/1888585/123514832-6bc76e00-d6c7-11eb-8634-27d02cbfc2e5.png">
 <br><br>
 Server启动之后，需要获取任意一台Server的Token给后面的Agent来使用<br>
@@ -350,11 +349,10 @@ Server启动之后，需要获取任意一台Server的Token给后面的Agent来�
 <br><br>
 **启动 K3S Agent(Worker)**
 在Agent主机上执行<br>
-**curl -sfL http://rancher-mirror.cnrancher.com/k3s/k3s-install.sh | INSTALL_K3S_MIRROR=cn K3S_NODE_NAME=pi2 K3S_URL=https://192.168.31.81:6443 K3S_TOKEN=K104765c8f2ec3fd560d5594adec956de7d5d841cafdd88cde6270ebffc4a138067::server:7a29c75fedf9ceca1ec863b8b028f38f sh -**
+**`curl -sfL http://rancher-mirror.cnrancher.com/k3s/k3s-install.sh | INSTALL_K3S_MIRROR=cn K3S_NODE_NAME=pi2 K3S_URL=https://192.168.31.81:6443 K3S_TOKEN=K104765c8f2ec3fd560d5594adec956de7d5d841cafdd88cde6270ebffc4a138067::server:7a29c75fedf9ceca1ec863b8b028f38f sh -`**
 <br><br>
 其中K3S_NODE_NAME是节点名称，K3S_URL是Server的地址。<br>
-K3S_TOKEN就是上面拿到的token，需要完整复制过来。<br>
-
+K3S_TOKEN就是上面拿到的token，需要完整复制过来。<br><br>
 <img width="1000" alt="image" src="https://user-images.githubusercontent.com/1888585/123514997-5c94f000-d6c8-11eb-8efd-d5079daacd4a.png">
 <br><br>
 都执行完毕后，来到Server主机上<br>
@@ -395,15 +393,14 @@ AutoK3s 是用于Rancher新出的一款用于简化K3s集群管理的轻量级�
 由于我们的树莓派都是使用账号密码登录，所以SSH Key Path这里的内容需要直接删掉，否则会报错 can't get user home directory <br>
 PS:此处报错的内容还被反馈了个issue作为了bug，相关内容在这里 [fix(native): fix get user home directory for native provider](https://github.com/cnrancher/autok3s/pull/333) <br><br>
 继续，SSH Password 就是root的密码 <br>
-
 <img width="1000" alt="image" src="https://user-images.githubusercontent.com/1888585/123516330-193d8000-d6ce-11eb-94f3-8834ffc56175.png"> <br><br>
-
 然后点开K3s Option这里，把 K3s Install Script 选成 http://rancher-mirror.cnrancher.com/k3s/k3s-install.sh 这个。和脚本安装一样，用的是国内源。<br>
-
+<br>
 <img width="1000" alt="image" src="https://user-images.githubusercontent.com/1888585/123516353-3a9e6c00-d6ce-11eb-8746-e21f2085e3ba.png">
 <br><br>
 然后点开Additional Options，可以看到UI这个选项默认是Disable。<br><br>
-这个UI就是kubernetes的dashboard了。**注意此处有坑** <br>
+这个UI就是kubernetes的**dashboard**了。<br>
+**注意此处有坑** <br>
 **如果这个时候把UI给Enable的话，那么在一会儿开始自动部署各节点执行命令的时候，会默认对外开放kubernetes的外部端口433。**<br>
 **这样一来，Traefik在启动时，会因为主机的433端口被占用而启动失败。**<br><br>
 `Warning FailedScheduling default-scheduler 0/1 nodes are available: 1 node(s) didn't have free ports for the requested pod ports.`<br><br>
@@ -417,7 +414,7 @@ PS:此处报错的内容还被反馈了个issue作为了bug，相关内容在这
 其实就是最后缺了个name变量 加上就好  --name 集群的名字<br>
 完整的命令如下<br><br>
 
-**autok3s create --provider native --k3s-channel stable --k3s-install-mirror INSTALL_K3S_MIRROR=cn --k3s-install-script http://rancher-mirror.cnrancher.com/k3s/k3s-install.sh --master 0 --ssh-password xxxxxxx --ssh-port 22 --ssh-user root --worker 0 --master-ips 192.168.31.81 --worker-ips 192.168.31.82,192.168.31.83,192.168.31.84 --name raspberrypicluster**
+**`autok3s create --provider native --k3s-channel stable --k3s-install-mirror INSTALL_K3S_MIRROR=cn --k3s-install-script http://rancher-mirror.cnrancher.com/k3s/k3s-install.sh --master 0 --ssh-password xxxxxxx --ssh-port 22 --ssh-user root --worker 0 --master-ips 192.168.31.81 --worker-ips 192.168.31.82,192.168.31.83,192.168.31.84 --name raspberrypicluster`**
 <br><br>
 本地(就是装autok3s的电脑)执行一下命令，就能看到4个节点陆续都部署上去了
 <br><br>
