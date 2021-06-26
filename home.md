@@ -315,10 +315,123 @@ Docker官网 **Debian**相关链接如下<br>
 下面开始进入容器服务集群的搭建。<br><br><br>
 
 
+## 搭建K3S集群及Dashboard 
+这里我们正式开始搭建K3S集群，并将部署kubernetes dashboard实现可视化操作，同时开放Traefik的dashboard(WEB UI)，最后会通过Nginx和Ingress将两个Dashboard暴露给集群外网络环境。<br>
+<br>
+### 部署K3S
+这里有两个选择。<br>
+1.通过K3S官方的安装脚本，分别在每一台主机上执行。<br>
+2.使用AutoK3s来协助安装。<br>
+我们分别来看<br><br>
 
+### 使用K3S官方脚本进行安装
+官方脚本地址在这里<br>
+[https://docs.rancher.cn/docs/k3s/installation/install-options/_index/](https://docs.rancher.cn/docs/k3s/installation/install-options/_index/)<br><br>
+<img width="600" alt="image" src="https://user-images.githubusercontent.com/1888585/123514497-e68f8980-d6c5-11eb-91ec-82e161d78412.png">
+<br><br>
+官方脚本分别安装在各节点主机上之后，可以根据实际需要进行配置后各自启动为Server(Master)或Agent(Worker)。<br>
+这里我们为了省事，直接在脚本后加上简单的参数，分别在各台主机上通过脚本直接安装和启动。<br><br>
 
+**启动 K3S Server(Master)**
+在用来做Master的主机上直接执行 <br>
+**curl -sfL http://rancher-mirror.cnrancher.com/k3s/k3s-install.sh | INSTALL_K3S_MIRROR=cn K3S_NODE_NAME=pi1 sh -**
+这里使用的是官方的国内地址<br>
+参数中加了个K3S_NODE_NAME,也就是这台节点的名字<br><br>
 
+<img width="700" alt="image" src="https://user-images.githubusercontent.com/1888585/123514832-6bc76e00-d6c7-11eb-8634-27d02cbfc2e5.png">
+<br><br>
+Server启动之后，需要获取任意一台Server的Token给后面的Agent来使用<br>
+执行命令<br>
+**cat /var/lib/rancher/k3s/server/node-token**
+<br>
+<img width="700" alt="image" src="https://user-images.githubusercontent.com/1888585/123514890-b0530980-d6c7-11eb-8414-0ec5ba60cee9.png">
+<br><br>
+记住这个token<br>
+<br><br>
+**启动 K3S Agent(Worker)**
+在Agent主机上执行<br>
+**curl -sfL http://rancher-mirror.cnrancher.com/k3s/k3s-install.sh | INSTALL_K3S_MIRROR=cn K3S_NODE_NAME=pi2 K3S_URL=https://192.168.31.81:6443 K3S_TOKEN=K104765c8f2ec3fd560d5594adec956de7d5d841cafdd88cde6270ebffc4a138067::server:7a29c75fedf9ceca1ec863b8b028f38f sh -**
+<br><br>
+其中K3S_NODE_NAME是节点名称，K3S_URL是Server的地址。<br>
+K3S_TOKEN就是上面拿到的token，需要完整复制过来。<br>
 
+<img width="1000" alt="image" src="https://user-images.githubusercontent.com/1888585/123514997-5c94f000-d6c8-11eb-8efd-d5079daacd4a.png">
+<br><br>
+都执行完毕后，来到Server主机上<br>
+**kubectl get nodes**<br>
+可以看到server和agent都启动好了<br>
+**kubectl get pods -A** <br>
+能查看到pods也都运行起来了 <br>
+<img width="700" alt="image" src="https://user-images.githubusercontent.com/1888585/123515406-d4174f00-d6c9-11eb-861d-311b96bc4de2.png">
+<br><br>
+这里我们使用了1台Server，3台Agent的方式搭建了一个单节点的K3S集群，这种方式相对简单，比较适合实验学习和测试环境。
+如果用做生产环境，请参考高可用的方式，部署多台Server，同时要使用外部数据存储一类的东西。
+至此使用K3S官方脚本进行安装的过程就告一段落了 <br><br>
+
+### 使用AutoK3s工具进行安装
+
+我们还可以用另一种方式来部署K3S集群。<br><br>
+AutoK3s 是用于Rancher新出的一款用于简化K3s集群管理的轻量级工具。可以非常简便的在各大云厂商上通过API、CLI和UI等方式快速创建K3s。<br>
+由于目前来看它实在是太新了(目前的版本是0.4.3)，功能尚未完善，同时存在着一些问题。 <br>
+官方地址如下<br>
+[什么是 AutoK3s](https://docs.rancher.cn/docs/k3s/autok3s/_index/)
+<br><br>
+首先我们可以在本地电脑上的Docker环境下安装AutoK3s。<br>
+**docker run -itd --restart=unless-stopped -p 8080:8080 cnrancher/autok3s:v0.4.3**<br><br>
+当然直接在MacOS或者Windows系统中安装也没问题，上面的官网页面上有安装脚本和对应的程序。<br>
+安装好之后，浏览器访问 localhost:8080 就可以看到了<br><br>
+
+<img width="1000" alt="image" src="https://user-images.githubusercontent.com/1888585/123515789-6ec45d80-d6cb-11eb-94ea-5a037c3c3b3d.png">
+<br><br>
+选择左侧的Cluster，去点击页面右上的Create<br>
+
+<img width="1000" alt="image" src="https://user-images.githubusercontent.com/1888585/123515918-09bd3780-d6cc-11eb-850a-a55f2341a0e9.png">
+<br><br>
+
+我们使用的是自己的服务器集群，所以Provider这里选择native<br>
+给集群起个名字 RaspberryPiCluster<br>
+分别配置了1台Master主机和3台Worker主机的IP<br>
+下面的Advance这里点击show把详情显示出来<br><br>
+由于我们的树莓派都是使用账号密码登录，所以SSH Key Path这里的内容需要直接删掉，否则会报错 can't get user home directory <br>
+PS:此处报错的内容还被反馈了个issue作为了bug，相关内容在这里 [fix(native): fix get user home directory for native provider](https://github.com/cnrancher/autok3s/pull/333) <br><br>
+继续，SSH Password 就是root的密码 <br>
+
+<img width="1000" alt="image" src="https://user-images.githubusercontent.com/1888585/123516330-193d8000-d6ce-11eb-94f3-8834ffc56175.png"> <br><br>
+
+然后点开K3s Option这里，把 K3s Install Script 选成 http://rancher-mirror.cnrancher.com/k3s/k3s-install.sh 这个。和脚本安装一样，用的是国内源。<br>
+
+<img width="1000" alt="image" src="https://user-images.githubusercontent.com/1888585/123516353-3a9e6c00-d6ce-11eb-8746-e21f2085e3ba.png">
+<br><br>
+然后点开Additional Options，可以看到UI这个选项默认是Disable。<br><br>
+这个UI就是kubernetes的dashboard了。**注意此处有坑** <br>
+**如果这个时候把UI给Enable的话，那么在一会儿开始自动部署各节点执行命令的时候，会默认对外开放kubernetes的外部端口433。**<br>
+**这样一来，Traefik在启动时，会因为主机的433端口被占用而启动失败。**<br><br>
+`Warning FailedScheduling default-scheduler 0/1 nodes are available: 1 node(s) didn't have free ports for the requested pod ports.`<br><br>
+因此这里就保持UI选项是Disable就可以了。我们后面再手动部署一下kubernetes dashboard即可。<br><br>
+都设置好之后，点击 Create 按钮开始执行部署。**中途可能会各种报错** -_-<br>
+所以我们还可以通过边上的 Ganerate CLI Command 按钮来直接获取完整的执行命令 <br>
+<br>
+<img width="1000" alt="image" src="https://user-images.githubusercontent.com/1888585/123516742-34a98a80-d6d0-11eb-9a37-a7338b53d828.png">
+<br><br>
+其实生成的命令中，也是缺点东西的... <br>
+其实就是最后缺了个name变量 加上就好  --name 集群的名字<br>
+完整的命令如下<br><br>
+
+**autok3s create --provider native --k3s-channel stable --k3s-install-mirror INSTALL_K3S_MIRROR=cn --k3s-install-script http://rancher-mirror.cnrancher.com/k3s/k3s-install.sh --master 0 --ssh-password xxxxxxx --ssh-port 22 --ssh-user root --worker 0 --master-ips 192.168.31.81 --worker-ips 192.168.31.82,192.168.31.83,192.168.31.84 --name raspberrypicluster**
+<br><br>
+本地(就是装autok3s的电脑)执行一下命令，就能看到4个节点陆续都部署上去了
+<br><br>
+<img width="800" alt="image" src="https://user-images.githubusercontent.com/1888585/123516963-60794000-d6d1-11eb-8235-1c99409fc50c.png">
+<br><br>
+来到Master这台主机上<br>
+**kubectl get nodes**<br>
+可以看到server和agent都启动好了<br>
+**kubectl get pods -A** <br>
+能查看到pods也都运行起来了 <br>
+
+<img width="700" alt="image" src="https://user-images.githubusercontent.com/1888585/123517006-856db300-d6d1-11eb-9390-4bf169468773.png">
+<br><br>
+至此我们使用AutoK3s在4台树莓派上(又)部署好了一个 1 Master 3 Worker 的K3S集群。<br><br>
 
 
 
