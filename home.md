@@ -1,4 +1,4 @@
-# Raspberry Pi4 集群 基于Raspbian Buster 搭建K3S集群和Rancher2.3.5
+# Raspberry Pi4b 集群基于Raspbian Buster搭建K3S集群同时开启KubernetesDashboard和TraefikDashboard 
 
 ## 写在前面
 设备使用的是4台树莓派4B8G版<br>
