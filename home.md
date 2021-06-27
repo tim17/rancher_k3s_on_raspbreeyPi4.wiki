@@ -560,9 +560,9 @@ traefik在Github上关于开启Traefik Dashboard相关页面在这里<br><br>
 `kubectl port-forward $(kubectl get pods --selector "app.kubernetes.io/name=traefik" --output=name) 9000:9000`<br>
 现在我们在Master主机上就可以通过 http://127.0.0.1:9000/dashboard/ 来访问了<br>
 <br>
-接下来我们在kubernetes dashboard通过配置Ingress和Nginx将traefik暴露在集群服务器的网络中<br><br>
+接下来我们在kubernetes dashboard通过配置Ingress和Nginx将traefik暴露在集群服务器的网络中开启80端口<br><br>
 
-首先进入到kubernetes dashboard 页面。
+首先进入到kubernetes dashboard 页面，点击右上角的加号
 输入YAML内容并上传，启动一个Nginx服务。
 YAML内容如下<br>
 `apiVersion: apps/v1`<br>
@@ -598,11 +598,28 @@ YAML内容如下<br>
 `    port: 80`<br>
 `    targetPort: 80`<br>
 `  type: NodePort`<br><br>
+<img width="1000" alt="image" src="https://user-images.githubusercontent.com/1888585/123534574-b5a86680-d750-11eb-9aed-6717316a33cf.png">
+<br><br>
+上传好之后，我们在Deployments中可以看到部署好的Nginx，同时在Services里面可以找到Nginx的service<br>
+<img width="1000" alt="image" src="https://user-images.githubusercontent.com/1888585/123534798-3fa4ff00-d752-11eb-8076-a3de880abd80.png">
+<br><br>
+接下来还是点击加号，继续输入YAML来配置一个Ingress，host配置traefik.dracula.io域名<br><br>
 
-
-
-
-
+apiVersion: extensions/v1beta1<br>
+kind: Ingress<br>
+metadata:<br>
+  name: traefik-nginx<br>
+  namespace: default<br>
+  annotations:<br>
+    kubernetes.io/ingress.class: traefik<br>
+spec:<br>
+  rules:<br>
+  - host: traefik.dracula.io<br>
+    http:<br>
+      paths:<br>
+      - backend:<br>
+          serviceName: nginx-service<br>
+          servicePort: 80<br><br>
 
 
 
