@@ -555,7 +555,6 @@ traefik在Github上关于开启Traefik Dashboard相关页面在这里<br><br>
 <br>
 参考 Exposing the Traefik dashboard 这一段<br>
 <br><br>
-
 我们回到manifests目录<br>
 `cd /var/lib/rancher/k3s/server/manifests/`<br><br>
 创建dashboard-adminuser.yaml文件<br>
@@ -578,14 +577,12 @@ spec:<br>
 这里我们设置了一个traefik的访问域名是 traefik.k3s <br><br>
 `kubectl apply -f dashboard.yaml`<br>
 更新一下<br><br>
-现在我们就可以通过 traefik.k3s 来访问Traefik的WEB UI了。<br><br>
+(以上内容也可以直接在kubernetes dashboard中输入YAML内容那里来执行)<br><br>
+现在我们可以通过 http://traefik.k3s/dashboard/ 来访问Traefik的WEB UI了。<br><br>
 
 
-下面我们可以通过设置端口转发来将traefik dashboard从cluster暴露给master节点<br>
-`kubectl port-forward $(kubectl get pods --selector "app.kubernetes.io/name=traefik" --output=name) 9000:9000`<br>
-现在我们在Master主机上就可以通过 http://127.0.0.1:9000/dashboard/ 来访问了<br>
-<br>
-接下来我们在kubernetes dashboard通过配置Ingress和Nginx将traefik暴露在集群服务器的网络中开启80端口<br><br>
+### 部署一个Nginx
+接下来我们在kubernetes dashboard部署一个Nginx服务并通过Ingress为它配置一个域名并暴露在集群服务器的网络下<br><br>
 
 首先进入到kubernetes dashboard 页面，点击右上角的加号
 输入YAML内容并上传，启动一个Nginx服务。
@@ -645,7 +642,8 @@ spec:<br>
       - backend:<br>
           serviceName: nginx-service<br>
           servicePort: 80<br><br>
-
+<br>
+现在通过浏览器访问 traefik.dracula.io 就可以看到Nginx页面。
 
 
 
