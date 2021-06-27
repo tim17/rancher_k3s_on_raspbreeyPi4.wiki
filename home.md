@@ -556,13 +556,48 @@ traefik在Github上关于开启Traefik Dashboard相关页面在这里<br><br>
 参考 Exposing the Traefik dashboard 这一段<br>
 <br><br>
 
-首先我们可以通过设置端口转发来将traefik dashboard从cluster暴露给master节点<br>
+下面我们可以通过设置端口转发来将traefik dashboard从cluster暴露给master节点<br>
 `kubectl port-forward $(kubectl get pods --selector "app.kubernetes.io/name=traefik" --output=name) 9000:9000`<br>
 现在我们在Master主机上就可以通过 http://127.0.0.1:9000/dashboard/ 来访问了<br>
 <br>
 接下来我们在kubernetes dashboard通过配置Ingress和Nginx将traefik暴露在集群服务器的网络中<br><br>
 
-
+首先进入到kubernetes dashboard 页面。
+输入YAML内容并上传，启动一个Nginx服务。
+YAML内容如下
+`apiVersion: apps/v1`<br>
+`kind: Deployment`<br>
+`metadata:`<br>
+`  name: nginx-deployment`<br>
+`spec:`<br>
+`  selector:`<br>
+`    matchLabels:`<br>
+`      app: nginx`<br>
+`  replicas: 2`<br>
+`  template:`<br>
+`    metadata:`<br>
+`      labels:`<br>
+`        app: nginx`<br>
+`    spec:`<br>
+`      containers:`<br>
+`      - name: nginx`<br>
+`        image: nginx:1.18-alpine`<br>
+`        imagePullPolicy: IfNotPresent`<br>
+`        ports:`<br>
+`        - containerPort: 80`<br>
+`---`<br>
+`apiVersion: v1`<br>
+`kind: Service`<br>
+`metadata:`<br>
+`  name: nginx-service`<br>
+`spec:`<br>
+`  selector:`<br>
+`    app: nginx`<br>
+`  ports:`<br>
+`  - protocol: TCP`<br>
+`    port: 80`<br>
+`    targetPort: 80`<br>
+`  type: NodePort`<br><br>
 
 
 
