@@ -576,50 +576,56 @@ spec:<br>
 <br><br>
 这里我们设置了一个traefik的访问域名是 traefik.k3s <br><br>
 `kubectl apply -f dashboard.yaml`<br>
-更新一下<br><br>
+更新一下<br>
 (以上内容也可以直接在kubernetes dashboard中输入YAML内容那里来执行)<br><br>
-现在我们可以通过 http://traefik.k3s/dashboard/ 来访问Traefik的WEB UI了。<br><br>
-
+配置一下本地电脑上的host <br>
+`192.168.31.81   traefik.k3s`<br>
+<br>
+现在我们可以通过 http://traefik.k3s/dashboard/ 来访问Traefik的WEB UI了。<br>
+<img width="1000" alt="image" src="https://user-images.githubusercontent.com/1888585/123536149-1dfc4580-d75b-11eb-96b8-f29765ecd489.png">
+<br><br>
 
 ### 部署一个Nginx
+部署一个Nginx
 接下来我们在kubernetes dashboard部署一个Nginx服务并通过Ingress为它配置一个域名并暴露在集群服务器的网络下<br><br>
+首先进入到kubernetes dashboard 页面，点击右上角的加号<br>
+输入YAML内容并上传，启动一个Nginx服务。<br>
+YAML内容如下<br><br>
+apiVersion: apps/v1<br>
+kind: Deployment<br>
+metadata:<br>
+&nbsp;&nbsp;name: nginx-deployment<br>
+spec:<br>
+&nbsp;&nbsp;selector:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;matchLabels:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;app: nginx<br>
+&nbsp;&nbsp;replicas: 2<br>
+&nbsp;&nbsp;template:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;metadata:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;labels:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;app: nginx<br>
+&nbsp;&nbsp;&nbsp;&nbsp;spec:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;containers:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- name: nginx<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;image: nginx:1.18-alpine<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;imagePullPolicy: IfNotPresent<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ports:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- containerPort: 80<br>
+---<br>
+apiVersion: v1<br>
+kind: Service<br>
+metadata:<br>
+&nbsp;&nbsp;name: nginx-service<br>
+spec:<br>
+&nbsp;&nbsp;selector:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;app: nginx<br>
+&nbsp;&nbsp;ports:<br>
+&nbsp;&nbsp;- protocol: TCP<br>
+&nbsp;&nbsp;&nbsp;&nbsp;port: 80<br>
+&nbsp;&nbsp;&nbsp;&nbsp;targetPort: 80<br>
+&nbsp;&nbsp;type: NodePort<br>
 
-首先进入到kubernetes dashboard 页面，点击右上角的加号
-输入YAML内容并上传，启动一个Nginx服务。
-YAML内容如下<br>
-`apiVersion: apps/v1`<br>
-`kind: Deployment`<br>
-`metadata:`<br>
-`  name: nginx-deployment`<br>
-`spec:`<br>
-`  selector:`<br>
-`    matchLabels:`<br>
-`      app: nginx`<br>
-`  replicas: 2`<br>
-`  template:`<br>
-`    metadata:`<br>
-`      labels:`<br>
-`        app: nginx`<br>
-`    spec:`<br>
-`      containers:`<br>
-`      - name: nginx`<br>
-`        image: nginx:1.18-alpine`<br>
-`        imagePullPolicy: IfNotPresent`<br>
-`        ports:`<br>
-`        - containerPort: 80`<br>
-`---`<br>
-`apiVersion: v1`<br>
-`kind: Service`<br>
-`metadata:`<br>
-`  name: nginx-service`<br>
-`spec:`<br>
-`  selector:`<br>
-`    app: nginx`<br>
-`  ports:`<br>
-`  - protocol: TCP`<br>
-`    port: 80`<br>
-`    targetPort: 80`<br>
-`  type: NodePort`<br><br>
+<br><br>
 <img width="1000" alt="image" src="https://user-images.githubusercontent.com/1888585/123534574-b5a86680-d750-11eb-9aed-6717316a33cf.png">
 <br><br>
 上传好之后，我们在Deployments中可以看到部署好的Nginx，同时在Services里面可以找到Nginx的service<br>
@@ -630,20 +636,30 @@ YAML内容如下<br>
 apiVersion: extensions/v1beta1<br>
 kind: Ingress<br>
 metadata:<br>
-  name: traefik-nginx<br>
-  namespace: default<br>
-  annotations:<br>
-    kubernetes.io/ingress.class: traefik<br>
+&nbsp;&nbsp;name: traefik-nginx<br>
+&nbsp;&nbsp;namespace: default<br>
+&nbsp;&nbsp;annotations:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;kubernetes.io/ingress.class: traefik<br>
 spec:<br>
-  rules:<br>
-  - host: traefik.dracula.io<br>
-    http:<br>
-      paths:<br>
-      - backend:<br>
-          serviceName: nginx-service<br>
-          servicePort: 80<br><br>
+&nbsp;&nbsp;rules:<br>
+&nbsp;&nbsp;- host: traefik.dracula.io<br>
+&nbsp;&nbsp;&nbsp;&nbsp;http:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;paths:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- backend:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;serviceName: nginx-service<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;servicePort: 80<br><br>
 <br>
-现在通过浏览器访问 traefik.dracula.io 就可以看到Nginx页面。
+再来配置一下本地电脑上的host <br>
+`192.168.31.81   traefik.dracula.io`<br>
+<br>
+现在通过浏览器访问 traefik.dracula.io 可以看到Nginx页面。<br>
+<br>
+<img width="800" alt="image" src="https://user-images.githubusercontent.com/1888585/123536213-8fd48f00-d75b-11eb-8954-7a99dadfb33b.png">
+<br><br>
+至此，4台树莓派组成的K3S集群搭建完成。<br>
+后来我买了乐高拼了个壳<br>
+<img width="1000" alt="image" src=https://user-images.githubusercontent.com/1888585/123536380-8992e280-d75c-11eb-8811-807edd7add26.png)">
+<br><br>
 
 
 
