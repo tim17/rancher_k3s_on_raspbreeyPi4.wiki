@@ -547,7 +547,7 @@ http://localhost:8001/api/v1/namespaces/kubernetes-dashboard/services/https:kube
 traefik UI 在通过官方脚本部署K3S的时候就已经安装好了。<br>
 但是默认状态下并未对外暴露。<br><br><br>
 这里**需要注意**的是当前安装的K3S版本是v1.21.1-k3s1，其中对应安装好的**traefik版本是2.4**<br>
-因此原有的1.7和1.8版本的修改yaml文件开启UI的方式就不适用了，我们只需要关注端口转发和网关配置就好。<br>
+因此原有的1.7和1.8版本的修改yaml文件开启UI的方式(dashboard:enable)就不适用了，我们只需要配置Host(domain)以及关注端口转发和网关配置就好。<br>
 <br><br>
 traefik在Github上关于开启Traefik Dashboard相关页面在这里<br><br>
 [traefik / traefik-helm-chart](https://github.com/traefik/traefik-helm-chart)
