@@ -522,26 +522,31 @@ http://localhost:8001/api/v1/namespaces/kubernetes-dashboard/services/https:kube
 
 
 来到manifests目录创建dashboard-adminuser.yaml文件<br><br>
-`cat > dashboard-adminuser.yaml << EOF`<br>
-`apiVersion: v1`<br>
-`kind: ServiceAccount`<br>
-`metadata:`<br>
-  `name: admin-user`<br>
-  `namespace: kubernetes-dashboard`<br>
-`---`<br>
-`apiVersion: rbac.authorization.k8s.io/v1`<br>
-`kind: ClusterRoleBinding`<br>
-`metadata:`<br>
-  `name: admin-user`<br>
-`roleRef:`<br>
-  `apiGroup: rbac.authorization.k8s.io`<br>
-  `kind: ClusterRole`<br>
-  `name: cluster-admin`<br>
-`subjects:`<br>
-`- kind: ServiceAccount`<br>
-  `name: admin-user`<br>
-  `namespace: kubernetes-dashboard  `<br>
-`EOF`<br>
+
+cat > dashboard-adminuser.yaml << EOF<br>
+apiVersion: v1<br>
+kind: ServiceAccount<br>
+metadata:<br>
+&nbsp;&nbsp;name: admin-user<br>
+&nbsp;&nbsp;namespace: kubernetes-dashboard<br>
+<br>
+---
+apiVersion: rbac.authorization.k8s.io/v1<br>
+kind: ClusterRoleBinding<br>
+metadata:<br>
+&nbsp;&nbsp;name: admin-user<br>
+roleRef:<br>
+&nbsp;&nbsp;apiGroup: rbac.authorization.k8s.io<br>
+&nbsp;&nbsp;kind: ClusterRole<br>
+&nbsp;&nbsp;name: cluster-admin<br>
+subjects:<br>
+- kind: ServiceAccount<br>
+&nbsp;&nbsp;name: admin-user<br>
+&nbsp;&nbsp;namespace: kubernetes-dashboard  <br>
+EOF<br>
+
+
+
 <br><br>
 然后就可以查找到token了<br><br>
 `kubectl -n kubernetes-dashboard describe secret $(kubectl -n kubernetes-dashboard get secret | grep admin-user | awk '{print }')`
