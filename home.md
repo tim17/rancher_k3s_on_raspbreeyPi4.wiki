@@ -551,7 +551,6 @@ traefik UI 在通过官方脚本部署K3S的时候就已经安装好了。<br>
 <br><br>
 traefik在Github上关于开启Traefik Dashboard相关页面在这里<br><br>
 [traefik / traefik-helm-chart](https://github.com/traefik/traefik-helm-chart)
-[K3S: Traefik Dashboard activation](https://forums.rancher.com/t/k3s-traefik-dashboard-activation/17142) 
 <br>
 参考 Exposing the Traefik dashboard 这一段<br>
 <br><br>
