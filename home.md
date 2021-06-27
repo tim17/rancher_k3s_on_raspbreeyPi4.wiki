@@ -431,9 +431,9 @@ PS:此处报错的内容还被反馈了个issue作为了bug，相关内容在这
 至此我们使用AutoK3s在4台树莓派上(又)部署好了一个 1 Master 3 Worker 的K3S集群。<br><br>
 如需卸载节点可以参考下面的命令<br><br>
 卸载K3s server <br>
-/usr/local/bin/k3s-uninstall.sh<br><br>
+`/usr/local/bin/k3s-uninstall.sh`<br><br>
 卸载k3s agent<br>
-/usr/local/bin/k3s-agent-uninstall.sh<br><br>
+`/usr/local/bin/k3s-agent-uninstall.sh`<br><br>
 <br>
 
 ### 部署Kubernetes Dashboard (WEB UI) 
