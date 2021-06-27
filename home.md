@@ -564,7 +564,7 @@ traefik在Github上关于开启Traefik Dashboard相关页面在这里<br><br>
 
 首先进入到kubernetes dashboard 页面。
 输入YAML内容并上传，启动一个Nginx服务。
-YAML内容如下
+YAML内容如下<br>
 `apiVersion: apps/v1`<br>
 `kind: Deployment`<br>
 `metadata:`<br>
