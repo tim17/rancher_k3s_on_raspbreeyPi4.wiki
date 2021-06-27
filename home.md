@@ -530,7 +530,7 @@ metadata:<br>
 &nbsp;&nbsp;name: admin-user<br>
 &nbsp;&nbsp;namespace: kubernetes-dashboard<br>
 <br>
----
+`---`<br>
 apiVersion: rbac.authorization.k8s.io/v1<br>
 kind: ClusterRoleBinding<br>
 metadata:<br>
@@ -540,7 +540,7 @@ roleRef:<br>
 &nbsp;&nbsp;kind: ClusterRole<br>
 &nbsp;&nbsp;name: cluster-admin<br>
 subjects:<br>
-- kind: ServiceAccount<br>
+`- kind: ServiceAccount`<br>
 &nbsp;&nbsp;name: admin-user<br>
 &nbsp;&nbsp;namespace: kubernetes-dashboard  <br>
 EOF<br>
