@@ -658,7 +658,7 @@ spec:<br>
 <br><br>
 至此，4台树莓派组成的K3S集群搭建完成。<br>
 后来我买了乐高拼了个壳<br>
-<img width="1000" alt="image" src=https://user-images.githubusercontent.com/1888585/123536380-8992e280-d75c-11eb-8811-807edd7add26.png)">
+<img width="1000" alt="image" src="https://user-images.githubusercontent.com/1888585/123536380-8992e280-d75c-11eb-8811-807edd7add26.png)">
 <br><br>
 
 
