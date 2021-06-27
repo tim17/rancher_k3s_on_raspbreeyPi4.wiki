@@ -547,7 +547,7 @@ http://localhost:8001/api/v1/namespaces/kubernetes-dashboard/services/https:kube
 traefik UI 在通过官方脚本部署K3S的时候就已经安装好了。<br>
 但是默认状态下并未对外暴露。<br><br><br>
 这里**需要注意**的是当前安装的K3S版本是v1.21.1-k3s1，其中对应安装好的**traefik版本是2.4**<br>
-因此原有的1.7和1.8版本的修改yaml文件开启UI的方式(dashboard:enable)就不适用了，我们只需要配置Host(domain)以及关注端口转发和网关配置就好。<br>
+因此原有的1.7和1.8版本的修改yaml文件开启UI的方式(dashboard:enable)就不适用了，我们需要创建dashboard.yaml文件为traefik配置。<br>
 <br><br>
 traefik在Github上关于开启Traefik Dashboard相关页面在这里<br><br>
 [traefik / traefik-helm-chart](https://github.com/traefik/traefik-helm-chart)
@@ -555,6 +555,31 @@ traefik在Github上关于开启Traefik Dashboard相关页面在这里<br><br>
 <br>
 参考 Exposing the Traefik dashboard 这一段<br>
 <br><br>
+
+我们回到manifests目录<br>
+`cd /var/lib/rancher/k3s/server/manifests/`<br><br>
+创建dashboard-adminuser.yaml文件<br>
+内容如下<br><br>
+# dashboard.yaml<br>
+apiVersion: traefik.containo.us/v1alpha1<br>
+kind: IngressRoute<br>
+metadata:<br>
+  name: dashboard<br>
+spec:<br>
+  entryPoints:<br>
+    - web<br>
+  routes:<br>
+    - match: Host(`traefik.k3s`) && (PathPrefix(`/dashboard`) || PathPrefix(`/api`))<br>
+      kind: Rule<br>
+      services:<br>
+        - name: api@internal<br>
+          kind: TraefikService<br>
+<br><br>
+这里我们设置了一个traefik的访问域名是 traefik.k3s <br><br>
+`kubectl apply -f dashboard.yaml`<br>
+更新一下<br><br>
+现在我们就可以通过 traefik.k3s 来访问Traefik的WEB UI了。<br><br>
+
 
 下面我们可以通过设置端口转发来将traefik dashboard从cluster暴露给master节点<br>
 `kubectl port-forward $(kubectl get pods --selector "app.kubernetes.io/name=traefik" --output=name) 9000:9000`<br>
