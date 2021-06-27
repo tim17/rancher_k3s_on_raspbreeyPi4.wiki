@@ -430,6 +430,141 @@ PS:此处报错的内容还被反馈了个issue作为了bug，相关内容在这
 <br><br>
 至此我们使用AutoK3s在4台树莓派上(又)部署好了一个 1 Master 3 Worker 的K3S集群。<br><br>
 
+### 部署Kubernetes Dashboard (WEB UI) 
+官网页面在这里<br><br>
+[Web UI (Dashboard)](https://kubernetes.io/docs/tasks/access-application-cluster/web-ui-dashboard/)<br><br><br>
+我们可以在Master这台机器上直接执行官方的recommended.yaml<br>
+命令行如下<br>
+`kubectl apply -f https://raw.githubusercontent.com/kubernetes/dashboard/v2.2.0/aio/deploy/recommended.yaml`<br>
+执行完之后<br>
+`kubectl get pods -A`<br>
+查看一下<br>
+<img width="700" alt="image" src="https://user-images.githubusercontent.com/1888585/123532518-488cd500-d740-11eb-8b5f-08cbba6c8603.png">
+<br><br>
+Kubernetes Dashboard已经装好了<br>
+在Master上执行命令<br>
+`kubectl proxy`<br>
+然后就可以在这台机器上访问了，地址如下<br>
+http://localhost:8001/api/v1/namespaces/kubernetes-dashboard/services/https:kubernetes-dashboard:/proxy/<br>
+<br><br>
+目前默认状态下，kubernetes-dashboard并没有对外暴露<br>
+通过命令可查看kubernetes-dashboard相关的service<br>
+`kubectl -n kubernetes-dashboard get svc`<br>
+<img width="700" alt="image" src="https://user-images.githubusercontent.com/1888585/123532688-e634d400-d741-11eb-868b-dbaad2d84624.png">
+<br>
+能看到目前只可内部访问<br><br>
+
+接下来我们用以Nodeport的形式将dashboard服务暴露出去<br>
+最简单的办法可以使用kubectl命令直接修改刚才已经部署好的kubernetes-dashboard服务<br>
+`kubectl  patch svc kubernetes-dashboard -n kubernetes-dashboard -p '{"spec":{"type":"NodePort","ports":[{"port":443,"targetPort":8443,"nodePort":30443}]}}'`
+<br><br><br>
+还有一种方式是把上面的recommended.yaml先wget下来，然后修改<br>
+找到文件中kind: Service这部分<br>
+<img width="308" alt="image" src="https://user-images.githubusercontent.com/1888585/123532780-c3ef8600-d742-11eb-891f-acf9c1c4b3c3.png">
+<br>
+在 spec: 下加上 type: NodePort ，并在 ports: 这里面加上 nodePort: 30443<br>
+修改后的这部分内容如下<br>
+
+`---`<br>
+
+`kind: Service`<br>
+`apiVersion: v1`<br>
+`metadata:`<br>
+  `labels:`<br>
+    `k8s-app: kubernetes-dashboard`<br>
+  `name: kubernetes-dashboard`<br>
+  `namespace: kubernetes-dashboard`<br>
+`spec:`<br>
+  `type: NodePort`<br>
+  `ports:`<br>
+    `- port: 443`<br>
+      `targetPort: 8443`<br>
+      `nodePort: 30443`<br>
+  `selector:`<br>
+    `k8s-app: kubernetes-dashboard`<br>
+
+`---`<br>
+<br><br>
+修改好文件之后再更新一下就可以了<br>
+`kubectl apply -f recommended.yaml`<br>
+<br>
+我们再来查看kubernetes-dashboard的service<br>
+`kubectl -n kubernetes-dashboard get svc`<br>
+
+<img width="1200" alt="image" src="https://user-images.githubusercontent.com/1888585/123532895-d28a6d00-d743-11eb-9dce-1319911e7da4.png">
+<br><br>
+这时候就可以通过浏览器来访问dashboard了<br>
+
+<img width="500" alt="image" src="https://user-images.githubusercontent.com/1888585/123532921-0d8ca080-d744-11eb-8bef-be454d170169.png">
+<br><br>
+这里如果是Firefox的话，可以通过配置例外来正常访问。<br>
+我们用的是Chrome，这里有一个骚操作<br>
+鼠标点一下这个页面的空白处，然后直接输入 thisisunsafe <br>
+这个过程什么也看不到，就是盲敲键盘就可以，像极了小时候玩游戏时输入秘籍的场景<br>
+然后就可以访问了<br>
+<br>
+<img width="500" alt="image" src="https://user-images.githubusercontent.com/1888585/123533020-b1764c00-d744-11eb-9e51-4eec58122538.png">
+<br><br><br><br>
+接下来我们来到了登录环节<br><br>
+首先回到Master机器的终端<br><br>
+
+`cd /var/lib/rancher/k3s/server/manifests/`<br><br>
+
+
+来到manifests目录创建dashboard-adminuser.yaml文件<br><br>
+`cat > dashboard-adminuser.yaml << EOF`<br>
+`apiVersion: v1`<br>
+`kind: ServiceAccount`<br>
+`metadata:`<br>
+  `name: admin-user`<br>
+  `namespace: kubernetes-dashboard`<br>
+`---`<br>
+`apiVersion: rbac.authorization.k8s.io/v1`<br>
+`kind: ClusterRoleBinding`<br>
+`metadata:`<br>
+  `name: admin-user`<br>
+`roleRef:`<br>
+  `apiGroup: rbac.authorization.k8s.io`<br>
+  `kind: ClusterRole`<br>
+  `name: cluster-admin`<br>
+`subjects:`<br>
+`- kind: ServiceAccount`<br>
+  `name: admin-user`<br>
+  `namespace: kubernetes-dashboard  `<br>
+`EOF`<br>
+<br><br>
+然后就可以查找到token了<br><br>
+`kubectl -n kubernetes-dashboard describe secret $(kubectl -n kubernetes-dashboard get secret | grep admin-user | awk '{print }')`
+<br><br>
+<img width="1000" alt="image" src="https://user-images.githubusercontent.com/1888585/123533199-f5b61c00-d745-11eb-8c4b-99ccb4ced0f3.png">
+<br><br>
+复制到刚才的登录页面中，登录<br><br>
+
+<img width="1000" alt="image" src="https://user-images.githubusercontent.com/1888585/123533223-24cc8d80-d746-11eb-8b86-9b48d55fa20c.png">
+<br><br>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
