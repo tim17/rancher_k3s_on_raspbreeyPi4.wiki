@@ -543,8 +543,20 @@ http://localhost:8001/api/v1/namespaces/kubernetes-dashboard/services/https:kube
 <img width="1000" alt="image" src="https://user-images.githubusercontent.com/1888585/123533223-24cc8d80-d746-11eb-8b86-9b48d55fa20c.png">
 <br><br>
 
+### 开启Traefik UI
+traefik UI 在通过官方脚本部署K3S的时候就已经安装好了。
+但是默认状态下并未对外暴露。
+这里需要注意的是
 
+traefik在Github上关于开启Traefik Dashboard相关页面在这里
+[traefik / traefik-helm-chart](https://github.com/traefik/traefik-helm-chart)
+[K3S: Traefik Dashboard activation](https://forums.rancher.com/t/k3s-traefik-dashboard-activation/17142) 
+参考 Exposing the Traefik dashboard 这一段
+首先我们可以通过设置端口转发来将traefik dashboard从cluster暴露给master节点
+`kubectl port-forward $(kubectl get pods --selector "app.kubernetes.io/name=traefik" --output=name) 9000:9000`
+现在我们在Master主机上就可以通过 http://127.0.0.1:9000/dashboard/ 来访问了
 
+接下来我们在kubernetes dashboard通过配置Ingress和Nginx将traefik暴露在集群服务器的网络中
 
 
 
