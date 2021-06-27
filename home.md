@@ -646,22 +646,23 @@ spec:<br>
 <img width="1000" alt="image" src="https://user-images.githubusercontent.com/1888585/123534798-3fa4ff00-d752-11eb-8076-a3de880abd80.png">
 <br><br>
 接下来还是点击加号，继续输入YAML来配置一个Ingress，host配置traefik.dracula.io域名<br><br>
-
-apiVersion: extensions/v1beta1<br>
-kind: Ingress<br>
-metadata:<br>
-&nbsp;&nbsp;name: traefik-nginx<br>
-&nbsp;&nbsp;namespace: default<br>
-&nbsp;&nbsp;annotations:<br>
-&nbsp;&nbsp;&nbsp;&nbsp;kubernetes.io/ingress.class: traefik<br>
-spec:<br>
-&nbsp;&nbsp;rules:<br>
-&nbsp;&nbsp;- host: traefik.dracula.io<br>
-&nbsp;&nbsp;&nbsp;&nbsp;http:<br>
-&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;paths:<br>
-&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- backend:<br>
-&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;serviceName: nginx-service<br>
-&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;servicePort: 80<br><br>
+```
+apiVersion: extensions/v1beta1
+kind: Ingress
+metadata:
+  name: traefik-nginx
+  namespace: default
+  annotations:
+    kubernetes.io/ingress.class: traefik
+spec:
+  rules:
+  - host: traefik.dracula.io
+    http:
+      paths:
+      - backend:
+          serviceName: nginx-service
+          servicePort: 80
+```
 <br>
 再来配置一下本地电脑上的host <br>
 `192.168.31.81   traefik.dracula.io`<br>
