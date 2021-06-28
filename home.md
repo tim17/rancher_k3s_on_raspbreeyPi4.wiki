@@ -570,7 +570,7 @@ EOF
 
 <br><br>
 然后就可以查找到token了<br><br>
-```kubectl -n kubernetes-dashboard describe secret $(kubectl -n kubernetes-dashboard get secret | grep admin-user | awk '{print }')```
+```kubectl -n kubernetes-dashboard describe secret $(kubectl -n kubernetes-dashboard get secret | grep admin-user | awk '{print $1}')```
 <br><br>
 <img width="1000" alt="image" src="https://user-images.githubusercontent.com/1888585/123533199-f5b61c00-d745-11eb-8c4b-99ccb4ced0f3.png">
 <br><br>
