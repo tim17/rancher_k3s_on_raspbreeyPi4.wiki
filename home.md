@@ -454,6 +454,7 @@ PS:此处报错的内容还被反馈了个issue作为了bug，相关内容在这
 如需卸载节点可以参考下面的命令<br><br>
 卸载K3s server <br><br>
 ```/usr/local/bin/k3s-uninstall.sh```
+<br><br>
 卸载k3s agent<br><br>
 ```/usr/local/bin/k3s-agent-uninstall.sh```
 <br><br>
