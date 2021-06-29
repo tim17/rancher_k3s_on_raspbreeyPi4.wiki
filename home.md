@@ -752,7 +752,7 @@ Rancher官网<br>
 等一小会儿让服务启动起来。<br>
 这时也可以看一下容器日志看看启动过程中有没有什么问题<br>
 <br>
-```docker logs -f d7b90fd51461```
+```docker logs -f rancher2.5.8-patch2```
 <br><br>
 
 浏览器访问一下 https://192.168.31.81:8443/<br><br>
