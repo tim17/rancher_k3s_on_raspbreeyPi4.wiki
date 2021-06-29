@@ -711,8 +711,8 @@ Rancher官网<br>
 为了省事我就放在四台树莓派中的主节点上了，但是实际操作的需要关注一下端口配置，不要冲突。<br>
 <br>
 我们直接来到dockerhub上去找Rancher的镜像<br>
-<br>
-
+<br><br>
+```.```
 <img width="1000" alt="image" src="https://user-images.githubusercontent.com/1888585/123742611-8889be80-d8de-11eb-9dad-9d63ad0dc9e3.png">
 <br><br>
 可以看到v2.5.8最新有个v2.5.8-patch2而且第一个刚好就是linux-arm64的，适用于我们的树莓派4arm64位的OS，也就是目前装的Raspbian Buster这个系统。<br>
@@ -775,7 +775,7 @@ Rancher官网<br>
 
 <br><br><br>
 ## Rancher 导入K3S集群
-<br>
+<br><br>
 点击集群列表上面的**添加集群**，选择**导入**<br>
 <br>
 <img width="600" alt="image" src="https://user-images.githubusercontent.com/1888585/123746045-adccfb80-d8e3-11eb-9e90-ac090077f9da.png">
@@ -800,7 +800,7 @@ Rancher官网<br>
 <img width="1282" alt="image" src="https://user-images.githubusercontent.com/1888585/123747018-f2a56200-d8e4-11eb-8020-b2c6adddbc8b.png">
 <br><br>
 可以看到我们导入的新集群正在 Pending <br>
-**注意：**这里如果运气好的话，会在后面的几十秒内陆续看到这个状态变成 Waiting 和 Active<br>
+**注意**这里如果运气好的话，会在后面的几十秒内陆续看到这个状态变成 Waiting 和 Active<br>
 <br><br>
 
 然而并没有，Pending了几分钟，依旧没有任何变化。<br>
@@ -833,17 +833,17 @@ Rancher官网<br>
 <img width="1200" alt="image" src="https://user-images.githubusercontent.com/1888585/123748519-e7ebcc80-d8e6-11eb-9092-f9de2c329b9e.png">
 <br><br>
 可以看到问题时出现在拉取rancher-agent镜像的时候出现了问题。<br>
-拉取用的镜像路径是这个 rancher/rancher-agent:v2.5.8-patch2-a44c77e8ddca69155df78c7226f33f388ce8452f-head <br>
+拉取用的镜像路径是这个 ```rancher/rancher-agent:v2.5.8-patch2-a44c77e8ddca69155df78c7226f33f388ce8452f-head``` <br>
 <br>
 这个最后面的 head 就非常的形迹可疑<br>
 于是我们又来到了dockerhub上，查看一下rancher-agent的相关Tags <br><br>
-用我们装的 v2.5.8-patch2-a44c77e8ddca69155df78c7226f33f388ce8452f 这个版本来查<br>
+用我们装的 ```v2.5.8-patch2-a44c77e8ddca69155df78c7226f33f388ce8452f``` 这个版本来查<br>
 <br>
 <img width="1100" alt="image" src="https://user-images.githubusercontent.com/1888585/123749102-a4de2900-d8e7-11eb-9d5f-a5a2f77b16c0.png">
 <br><br>
-根本就没有v2.5.8-patch2-a44c77e8ddca69155df78c7226f33f388ce8452f-head<br>
+根本就没有```v2.5.8-patch2-a44c77e8ddca69155df78c7226f33f388ce8452f-head```<br>
 <br>
-不过我们顺手找到了v2.5.8-patch2-a44c77e8ddca69155df78c7226f33f388ce8452f-linux-arm64<br>
+不过我们顺手找到了```v2.5.8-patch2-a44c77e8ddca69155df78c7226f33f388ce8452f-linux-arm64```<br>
 <br>
 这个Tag是我们适用的，那么我们接下来就需要让K3S主节点在执行Rancher导入新集群的命令时使用这个镜像就好了<br>
 <br><br>
