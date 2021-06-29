@@ -1,4 +1,4 @@
-# Raspberry Pi4b 集群基于Raspbian Buster搭建K3S集群同时开启KubernetesDashboard和TraefikDashboard 
+# Raspberry Pi4b 集群基于Raspbian Buster搭建K3S集群 部署Rancher2.5.8 开启KubernetesDashboard和TraefikDashboard 
 
 ## 写在前面
 设备使用的是4台树莓派4B8G版<br>
@@ -527,6 +527,8 @@ spec:
 <img width="1200" alt="image" src="https://user-images.githubusercontent.com/1888585/123532895-d28a6d00-d743-11eb-9dce-1319911e7da4.png">
 <br><br>
 这时候就可以通过浏览器来访问dashboard了<br>
+注意对外暴露的端口是30443<br>
+https://192.168.31.81:30443 <br>
 
 <img width="500" alt="image" src="https://user-images.githubusercontent.com/1888585/123532921-0d8ca080-d744-11eb-8bef-be454d170169.png">
 <br><br>
@@ -696,6 +698,27 @@ spec:
 <br>
 <img width="800" alt="image" src="https://user-images.githubusercontent.com/1888585/123536213-8fd48f00-d75b-11eb-8954-7a99dadfb33b.png">
 <br><br>
+
+## 使用Docker部署Rancher2.5.8
+为了更方便的使用K8S管理相关的东西，我们可以部署Rancher作为管理平台来使用。
+Rancher官网
+[企业级多集群Kubernetes管理平台](https://www.rancher.cn/products/rancher/)
+中文文档
+[Rancher 中文文档](https://docs.rancher.cn)
+目前官网上能看到的最新版是v2.5.8，下面在Docker下来进行部署。
+为了省事我就放在四台树莓派中的主节点上了，但是需要关注一下端口配置，不要冲突。
+
+
+
+
+
+
+
+
+
+
+
+
 至此，4台树莓派组成的K3S集群搭建完成。<br>
 后来我买了乐高拼了个壳<br>
 <img width="1000" alt="image" src="https://user-images.githubusercontent.com/1888585/123536424-d37bc880-d75c-11eb-831a-94a30c27a6bd.png">
