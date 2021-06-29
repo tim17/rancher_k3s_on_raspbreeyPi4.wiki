@@ -871,6 +871,7 @@ Rancher官网<br>
 然后创建个yaml文件(这里命名为temp.yaml)，把浏览器里看到的刚才那个问题文件内容复制进去就好。<br>
 
 ```vi temp.yaml```<br>
+
 <br><br>
 <img width="800" alt="image" src="https://user-images.githubusercontent.com/1888585/123751693-947b7d80-d8ea-11eb-8fba-e1c7449236ab.png">
 <br><br>
@@ -881,6 +882,10 @@ v2.5.8-patch2-a44c77e8ddca69155df78c7226f33f388ce8452f-linux-arm64<br>
 <br>
 ```:wq``` <br>
 <br>
+赋权
+<br>
+```chmod 777 -R temp.yaml```<br>
+<br>
 应用一下<br>
 <br>
 ```kubectl apply -f temp.yaml``` <br>
@@ -888,6 +893,14 @@ v2.5.8-patch2-a44c77e8ddca69155df78c7226f33f388ce8452f-linux-arm64<br>
 <img width="600" alt="image" src="https://user-images.githubusercontent.com/1888585/123752341-461aae80-d8eb-11eb-98be-0991594bec44.png">
 <br><br>
 去看一眼cattle-cluster-agent的服务已经正常启动了 <br>
+<br><br>
+**注意**
+<br>
+如果还有问题，例如cattle-cluster-agent始终会提示 **ErrImagePull** <br>
+那么就要考虑使用更稳定的Tag，如 rancher/rancher:v2.5.8 <br>
+```rancher/rancher:v2.5.8@sha256:d8802d9fd23eb062ab0a30c7e53f7c995b2e4df981299b6c14d21347f30ceb86```<br>
+<br>
+
 <br>
 <img width="600" alt="image" src="https://user-images.githubusercontent.com/1888585/123753577-98a89a80-d8ec-11eb-9869-dd482141ddfb.png">
 <br><br>
