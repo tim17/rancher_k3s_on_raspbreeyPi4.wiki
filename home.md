@@ -818,7 +818,7 @@ Rancher官网<br>
 <br>
 于是查看一下pod的状态<br>
 <br>
-```kubectl get deployment -A```<br>
+```kubectl get pods -A```<br>
 <br>
 <img width="800" alt="image" src="https://user-images.githubusercontent.com/1888585/123747808-f5548700-d8e5-11eb-832a-12d106c409ae.png">
 <br><br>
