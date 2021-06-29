@@ -595,7 +595,7 @@ traefik在Github上关于开启Traefik Dashboard相关页面在这里<br><br>
 <br><br>
 我们回到manifests目录<br>
 ```cd /var/lib/rancher/k3s/server/manifests/```<br><br>
-创建dashboard-adminuser.yaml文件<br>
+创建dashboard.yaml文件<br>
 内容如下<br><br>
 ```
 # dashboard.yaml
