@@ -700,26 +700,213 @@ spec:
 <br><br>
 
 ## 使用Docker部署Rancher2.5.8
-为了更方便的使用K8S管理相关的东西，我们可以部署Rancher作为管理平台来使用。
-Rancher官网
-[企业级多集群Kubernetes管理平台](https://www.rancher.cn/products/rancher/)
-中文文档
-[Rancher 中文文档](https://docs.rancher.cn)
-目前官网上能看到的最新版是v2.5.8，下面在Docker下来进行部署。
-为了省事我就放在四台树莓派中的主节点上了，但是需要关注一下端口配置，不要冲突。
+为了更方便的使用K8S，我们可以部署Rancher作为管理平台来使用。<br><br>
+Rancher官网<br>
+[企业级多集群Kubernetes管理平台](https://www.rancher.cn/products/rancher/)<br>
+<br>
+中文文档<br>
+[Rancher 中文文档](https://docs.rancher.cn)<br>
+<br>
+目前官网上能看到的最新版是v2.5.8，下面在Docker下来进行部署。<br>
+为了省事我就放在四台树莓派中的主节点上了，但是实际操作的需要关注一下端口配置，不要冲突。<br>
+<br>
+我们直接来到dockerhub上去找Rancher的镜像<br>
+<br>
 
+<img width="1000" alt="image" src="https://user-images.githubusercontent.com/1888585/123742611-8889be80-d8de-11eb-9dad-9d63ad0dc9e3.png">
+<br><br>
+可以看到v2.5.8最新有个v2.5.8-patch2而且第一个刚好就是linux-arm64的，适用于我们的树莓派4arm64位的OS，也就是目前装的Raspbian Buster这个系统。<br>
+<br>
+所以我们直接到Matser那台机器上直接去拉镜像就好<br>
+```docker pull rancher/rancher:v2.5.8-patch2-a44c77e8ddca69155df78c7226f33f388ce8452f-linux-arm64```<br>
+<br>
+这里多说一下，docker pull 镜像的时候最好提前去dockerhub上查一下Tags。<br>
+很多时候发布版的镜像是同时支持不同的系统的，比如下面这种，我们需要留意一下 OS/ARCH 这里<br>
+<br>
+<img width="1000" alt="image" src="https://user-images.githubusercontent.com/1888585/123743456-dce16e00-d8df-11eb-856d-8e329de6780e.png">
+<br><br>
+我们需要的是下面这个arm64的，而不是amd64的。<br>
+因此这时候生拉硬拽不可以，需要在 docker pull 命令中加上DIGEST，这样就可以指定要拉取的是哪个系统的镜像了 <br>
+<br>
+<img width="800" alt="image" src="https://user-images.githubusercontent.com/1888585/123743699-30ec5280-d8e0-11eb-93a9-32b8d7315828.png">
+<br><br>
 
+然后把上面这段DIGEST的内容复制到 docker pull 命令里的镜像名后面，像这样<br>
 
+```docker pull rancher/rancher:v2.5.8@sha256:d8802d9fd23eb062ab0a30c7e53f7c995b2e4df981299b6c14d21347f30ceb86```<br>
+<br>
+镜像名TAG后面有个 @ 然后才是DIGEST的内容<br>
+<br>
 
+回到我们刚才的rancher:v2.5.8-patch2这里 <br>
 
+```docker pull rancher/rancher:v2.5.8-patch2-a44c77e8ddca69155df78c7226f33f388ce8452f-linux-arm64```<br>
+<br><br>
+镜像拉取下来之后，就可以跑一跑看看了。<br>
+先查看一下镜像，然后用镜像ID跑起来一个容器。这里给Rancher的对外端口是8080和8443<br>
+<br>
+<img width="1200" alt="image" src="https://user-images.githubusercontent.com/1888585/123744914-10bd9300-d8e2-11eb-85fa-dc1c0675b611.png">
+<br><br>
+```docker run -d --restart=unless-stopped   -p 8080:80 -p 8443:443  --name=rancher2.5.8-patch2 --privileged a33ba7143766```
+<br><br>
+等一小会儿让服务启动起来。<br>
+这时也可以看一下容器日志看看启动过程中有没有什么问题<br>
+<br>
+```docker logs -f d7b90fd51461```
+<br><br>
 
+浏览器访问一下 https://192.168.31.81:8443/<br><br>
 
+依旧提示不安全，点高级——继续前往 或者秘籍 thisisunsafe<br>
+<br>
+<img width="1000" alt="image" src="https://user-images.githubusercontent.com/1888585/123745351-bf61d380-d8e2-11eb-889b-0c8e36aa66d8.png">
+<br><br>
+成功访问到了Rancher页面，给admin设置个登录密码<br>
+<br>
+<img width="600" alt="image" src="https://user-images.githubusercontent.com/1888585/123745505-f20bcc00-d8e2-11eb-8c04-b66a559e0f68.png">
+<br><br>
+设置好URL，直接保存就可以，然后我们就看到主页面了<br>
+<br>
+<img width="1000" alt="image" src="https://user-images.githubusercontent.com/1888585/123745640-241d2e00-d8e3-11eb-9d90-21e7d936e173.png">
+<br><br>
+上来就是集群列表，此处的local就是安装Rancher的时候自动部署的一个k3s集群，其中只有一个server节点来支持Rancher的运行。<br>
+<br><br>
+下面我们来导入刚才自己部署好的K3S集群
 
+<br><br><br>
+## Rancher 导入K3S集群
+<br>
+点击集群列表上面的**添加集群**，选择**导入**<br>
+<br>
+<img width="600" alt="image" src="https://user-images.githubusercontent.com/1888585/123746045-adccfb80-d8e3-11eb-9e90-ac090077f9da.png">
+<br><br>
+给新集群起个名字然后点击**创建**<br>
+<br>
+<img width="1000" alt="image" src="https://user-images.githubusercontent.com/1888585/123746180-dd7c0380-d8e3-11eb-9201-0e5f3646fbc3.png">
+<br><br>
+然后来到了这里<br>
+<br>
+<img width="1200" alt="image" src="https://user-images.githubusercontent.com/1888585/123746246-f7b5e180-d8e3-11eb-91d0-17d6e0ce9bee.png">
+<br><br>
+搭建实验室测试环境，要什么安全不安全的，问就是不信任，不安全。<br>
+复制最后这行命令，到K3S集群里的那台Master节点机器上去执行，这样4台节点机上会依次安装好对接Rancher用的server和agent服务。<br>
+<br>
+偶尔会出现 error: no objects passed to apply 的情况，再试几次就好<br>
+<br>
+<img width="1000" alt="image" src="https://user-images.githubusercontent.com/1888585/123746722-9d695080-d8e4-11eb-9cee-caf918813e0b.png">
+<br><br>
+回到Rancher页面上，点一下**完成**<br>
+<br>
+<img width="1282" alt="image" src="https://user-images.githubusercontent.com/1888585/123747018-f2a56200-d8e4-11eb-8020-b2c6adddbc8b.png">
+<br><br>
+可以看到我们导入的新集群正在 Pending <br>
+**注意：**这里如果运气好的话，会在后面的几十秒内陆续看到这个状态变成 Waiting 和 Active<br>
+<br><br>
 
+然而并没有，Pending了几分钟，依旧没有任何变化。<br>
+为什么会搞成这样<br>
+<br>
+**掉坑里了**
+<br><br><br>
+我们回到Master上，查看k3s下的服务状态<br>
 
+```kubectl get deployment -A```<br>
+<br>
+<img width="600" alt="image" src="https://user-images.githubusercontent.com/1888585/123747463-92fb8680-d8e5-11eb-837d-ffe673ab7951.png">
+<br><br>
+结果发现cattle-cluster-agent压根就没启动起来<br>
+<br>
+于是查看一下pod的状态<br>
+<br>
+```kubectl get deployment -A```<br>
+<br>
+<img width="800" alt="image" src="https://user-images.githubusercontent.com/1888585/123747808-f5548700-d8e5-11eb-832a-12d106c409ae.png">
+<br><br>
+能看到 cattle-cluster-agent 的状态始终是 ImagePullBackOff<br>
+由此推测应该是镜像拉取的时候出了问题。<br>
+<br>
+我们通过describe命令 进一步查看一下这个pod的情况<br>
+格式 kubectl describe pods -n **NAMESPACE** **NAME**<br>
+<br>
+```kubectl describe pods -n cattle-system cattle-cluster-agent-ccf68598b-8d4zs```
+<br><br><br>
+<img width="1200" alt="image" src="https://user-images.githubusercontent.com/1888585/123748519-e7ebcc80-d8e6-11eb-9092-f9de2c329b9e.png">
+<br><br>
+可以看到问题时出现在拉取rancher-agent镜像的时候出现了问题。<br>
+拉取用的镜像路径是这个 rancher/rancher-agent:v2.5.8-patch2-a44c77e8ddca69155df78c7226f33f388ce8452f-head <br>
+<br>
+这个最后面的 head 就非常的形迹可疑<br>
+于是我们又来到了dockerhub上，查看一下rancher-agent的相关Tags <br><br>
+用我们装的 v2.5.8-patch2-a44c77e8ddca69155df78c7226f33f388ce8452f 这个版本来查<br>
+<br>
+<img width="1100" alt="image" src="https://user-images.githubusercontent.com/1888585/123749102-a4de2900-d8e7-11eb-9d5f-a5a2f77b16c0.png">
+<br><br>
+根本就没有v2.5.8-patch2-a44c77e8ddca69155df78c7226f33f388ce8452f-head<br>
+<br>
+不过我们顺手找到了v2.5.8-patch2-a44c77e8ddca69155df78c7226f33f388ce8452f-linux-arm64<br>
+<br>
+这个Tag是我们适用的，那么我们接下来就需要让K3S主节点在执行Rancher导入新集群的命令时使用这个镜像就好了<br>
+<br><br>
+回到Rancher的页面上，去找刚才有问题的那个命令<br>
+<br>
+<img width="1200" alt="image" src="https://user-images.githubusercontent.com/1888585/123749700-4bc2c500-d8e8-11eb-976c-af8ad253e306.png">
+<br><br>
+在集群列表里，点击新集群最右侧的三个点儿，选择导入主机，就可以再次看到命令页面了。<br>
+<br>
+<img width="1200" alt="image" src="https://user-images.githubusercontent.com/1888585/123749861-7876dc80-d8e8-11eb-982c-3aca864d5614.png">
+<br><br>
+既然我们已经知道问题出在这个YAML中的镜像地址上，那么我们就直接把这个YAML的内容复制出来看看。<br>
+直接把yaml的url复制到浏览器里去访问就好<br>
+<br>
+<img width="700" alt="image" src="https://user-images.githubusercontent.com/1888585/123750152-d4416580-d8e8-11eb-92c6-2921ab7e9bd9.png">
+<br><br>
+能看到 containers 下面的 image 内容就是刚才出错的那个Tag<br>
+<br>
+既然自动生成的文件有问题，那我们就改一改然后自己执行一下就好。<br>
+<br>
+来到Master里面，去找到manifests目录<br>
 
+```cd /var/lib/rancher/k3s/server/manifests/```<br>
+<br>
+然后创建个yaml文件(这里命名为temp.yaml)，把浏览器里看到的刚才那个问题文件内容复制进去就好。<br>
 
-至此，4台树莓派组成的K3S集群搭建完成。<br>
+```vi temp.yaml```<br>
+<br><br>
+<img width="800" alt="image" src="https://user-images.githubusercontent.com/1888585/123751693-947b7d80-d8ea-11eb-8fba-e1c7449236ab.png">
+<br><br>
+这里image的tag修改为刚才从dockerhub上找到的正确的那个<br>
+v2.5.8-patch2-a44c77e8ddca69155df78c7226f33f388ce8452f-linux-arm64<br>
+<br>
+保存文件<br>
+<br>
+```:wq``` <br>
+<br>
+应用一下<br>
+<br>
+```kubectl apply -f temp.yaml``` <br>
+<br><br>
+<img width="600" alt="image" src="https://user-images.githubusercontent.com/1888585/123752341-461aae80-d8eb-11eb-98be-0991594bec44.png">
+<br><br>
+去看一眼cattle-cluster-agent的服务已经正常启动了 <br>
+<br>
+<img width="600" alt="image" src="https://user-images.githubusercontent.com/1888585/123753577-98a89a80-d8ec-11eb-9869-dd482141ddfb.png">
+<br><br>
+回到Rancher页面上，新的集群也已经是 Active 状态<br>
+<br>
+<img width="1000" alt="image" src="https://user-images.githubusercontent.com/1888585/123753902-e8876180-d8ec-11eb-8cb6-1bd4762012f1.png">
+<br><br>
+点开看一下 <br>
+<br>
+<img width="1000" alt="image" src="https://user-images.githubusercontent.com/1888585/123753985-fccb5e80-d8ec-11eb-9c88-eca8995e401a.png">
+<br><br>
+点击上面的**仪表盘** 我们的节点机和部署过的服务都可以在这里看到了<br>
+<br>
+<img width="1000" alt="image" src="https://user-images.githubusercontent.com/1888585/123754354-5f245f00-d8ed-11eb-8d53-fdb09a9e9aa3.png">
+<br><br>
+前面搭建K3S的时候开启的那个kubernetes-dashboard在这里也看到了，还有之前配置的Nginx服务。<br>
+<br><br><br>
+大功告成
+<br><br><br>
 后来我买了乐高拼了个壳<br>
 <img width="1000" alt="image" src="https://user-images.githubusercontent.com/1888585/123536424-d37bc880-d75c-11eb-831a-94a30c27a6bd.png">
 
