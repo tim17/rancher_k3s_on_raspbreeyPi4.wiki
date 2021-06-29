@@ -101,7 +101,8 @@ ECDSA host key for 192.168.31.178 has changed and you have requested strict chec
 Host key verification failed.<br>
 这是因为当前这台机器保留了上一次登录的目标服务器的缓存和公钥，清除就好<br>
 
-终端执行命令  ```ssh-keygen -R 192.168.31.178```<br>
+终端执行命令  ```ssh-keygen -R 192.168.31.178``` 
+<br>
 
 回到 ```ssh -p22 pi@192.168.31.178``` 这里<br>
 
@@ -177,7 +178,8 @@ Host key verification failed.<br>
 #static routers=192.168.0.1
 #static domain_name_servers=192.168.0.1 8.8.8.8 fd51:42f8:caae:d92e::1
 ```
-```.```
+<br>
+
 <br>
 
 放开注释<br>
@@ -193,7 +195,7 @@ static ip_address=192.168.31.81/24
 static routers=192.168.31.1
 static domain_name_servers=114.114.114.114
 ```
-```.```
+```#```
 <br>
 <img width="480" alt="image" src="https://user-images.githubusercontent.com/1888585/122966489-f8b6b280-d3bb-11eb-8b28-631a8efdfc37.png">
 <br>
@@ -229,7 +231,8 @@ static domain_name_servers=114.114.114.114
 ```cp sources.list ./sources.list.backup```
 <br>
 然后编辑 sources.list <br>
-```vim sources.list```<br>
+```vim sources.list```
+<br>
 <br>
 <img width="600" alt="image" src="https://user-images.githubusercontent.com/1888585/122968036-aececc00-d3bd-11eb-9c22-fbf36f1ccae4.png">
 <br>
@@ -281,18 +284,21 @@ Docker官网 **Debian**相关链接如下<br>
 <img width="746" alt="image" src="https://user-images.githubusercontent.com/1888585/122969915-cd35c700-d3bf-11eb-98f3-ce8b29ce1719.png">
 <br><br>
 如果机器上有旧版本，可以通过下面命令来删除<br>
-```sudo apt-get remove docker docker-engine docker.io containerd runc```<br>
+```sudo apt-get remove docker docker-engine docker.io containerd runc``` 
+<br>
 <br><br>
 下面我们来用官方推荐的 Install using the repository 进行安装 <br>
 先更新一下现有的package <br>
 ```sudo apt update``` <br>
 再安装一些依赖的包 HTTPS相关<br>
-```sudo apt-get install  apt-transport-https  ca-certificates  curl  gnupg  lsb-release```<br>
+```sudo apt-get install  apt-transport-https  ca-certificates  curl  gnupg  lsb-release``` 
+<br>
 <img width="800" alt="image" src="https://user-images.githubusercontent.com/1888585/122970259-40d7d400-d3c0-11eb-822c-a6974ccb43e6.png">
 <br><br>
 
 下一步来添加Docker官方的GPG key<br>
-```curl -fsSL https://download.docker.com/linux/debian/gpg | sudo gpg --dearmor -o /usr/share/keyrings/docker-archive-keyring.gpg```<br>
+```curl -fsSL https://download.docker.com/linux/debian/gpg | sudo gpg --dearmor -o /usr/share/keyrings/docker-archive-keyring.gpg``` 
+<br>
 <br>
 还没完，继续将源导到入系统中 <br>
 ```echo "deb [arch=arm64 signed-by=/usr/share/keyrings/docker-archive-keyring.gpg] https://download.docker.com/linux/debian  $(lsb_release -cs) stable" | sudo tee /etc/apt/sources.list.d/docker.list > /dev/null```
@@ -313,7 +319,8 @@ Docker官网 **Debian**相关链接如下<br>
 
 操作方法<br>
 进入/etc/docker 去查找 daemon.json 并进行修改，如果没有这个文件就直接新建一个<br>
-```vim /etc/docker/daemon.json```<br>
+```vim /etc/docker/daemon.json``` 
+<br>
 内容如下<br>
 ```
 {
@@ -325,11 +332,14 @@ Docker官网 **Debian**相关链接如下<br>
 <br><br>
 
 顺便设置一下docker随开机自启动<br>
-```systemctl enable docker```<br>
+```systemctl enable docker``` 
+<br>
 重启docker<br>
-```systemctl restart docker```<br>
+```systemctl restart docker``` 
+<br>
 查看状态<br>
-```systemctl status docker```<br>
+```systemctl status docker``` 
+<br>
 <br><br><br>
 对4台树莓派进行同样的操作，静态IP按顺序设置好。<br>
 至此，我们的系统环境就搭建完成了。<br>
@@ -378,7 +388,8 @@ K3S_TOKEN就是上面拿到的token，需要完整复制过来。<br><br>
 <img width="1000" alt="image" src="https://user-images.githubusercontent.com/1888585/123514997-5c94f000-d6c8-11eb-8efd-d5079daacd4a.png">
 <br><br>
 都执行完毕后，来到Server主机上<br>
-```kubectl get nodes```<br>
+```kubectl get nodes``` 
+<br>
 可以看到server和agent都启动好了<br>
 ```kubectl get pods -A``` <br>
 能查看到pods也都运行起来了 <br>
@@ -426,7 +437,8 @@ PS:此处报错的内容还被反馈了个issue作为了bug，相关内容在这
 **注意此处有坑** <br>
 **如果这个时候把UI给Enable的话，那么在一会儿开始自动部署各节点执行命令的时候，会默认对外开放kubernetes的外部端口433。**<br>
 **这样一来，Traefik在启动时，会因为主机的433端口被占用而启动失败。**<br><br>
-```Warning FailedScheduling default-scheduler 0/1 nodes are available: 1 node(s) didn't have free ports for the requested pod ports.```<br><br>
+```Warning FailedScheduling default-scheduler 0/1 nodes are available: 1 node(s) didn't have free ports for the requested pod ports.``` 
+<br><br>
 因此这里就保持UI选项是Disable就可以了。我们后面再手动部署一下kubernetes dashboard即可。<br><br>
 都设置好之后，点击 Create 按钮开始执行部署。**中途可能会各种报错** -_-<br>
 所以我们还可以通过边上的 Ganerate CLI Command 按钮来直接获取完整的执行命令 <br>
@@ -444,10 +456,13 @@ PS:此处报错的内容还被反馈了个issue作为了bug，相关内容在这
 <img width="800" alt="image" src="https://user-images.githubusercontent.com/1888585/123516963-60794000-d6d1-11eb-8235-1c99409fc50c.png">
 <br><br>
 来到Master这台主机上<br>
-```kubectl get nodes```<br>
+```kubectl get nodes``` 
+<br>
 可以看到server和agent都启动好了<br>
-```kubectl get pods -A``` <br>
-能查看到pods也都运行起来了 ```.```<br><br>
+```kubectl get pods -A``` 
+<br>
+能查看到pods也都运行起来了 ```　``` 
+<br><br>
 <img width="700" alt="image" src="https://user-images.githubusercontent.com/1888585/123517006-856db300-d6d1-11eb-9390-4bf169468773.png">
 <br><br>
 至此我们使用AutoK3s在4台树莓派上(又)部署好了一个 1 Master 3 Worker 的K3S集群。<br><br>
@@ -464,21 +479,25 @@ PS:此处报错的内容还被反馈了个issue作为了bug，相关内容在这
 [Web UI (Dashboard)](https://kubernetes.io/docs/tasks/access-application-cluster/web-ui-dashboard/)<br><br><br>
 我们可以在Master这台机器上直接执行官方的recommended.yaml<br>
 命令行如下<br>
-```kubectl apply -f https://raw.githubusercontent.com/kubernetes/dashboard/v2.2.0/aio/deploy/recommended.yaml```<br>
+```kubectl apply -f https://raw.githubusercontent.com/kubernetes/dashboard/v2.2.0/aio/deploy/recommended.yaml``` 
+<br>
 执行完之后<br>
-```kubectl get pods -A```<br>
+```kubectl get pods -A``` 
+<br>
 查看一下<br>
 <img width="700" alt="image" src="https://user-images.githubusercontent.com/1888585/123532518-488cd500-d740-11eb-8b5f-08cbba6c8603.png">
 <br><br>
 Kubernetes Dashboard已经装好了<br>
 在Master上执行命令<br>
-```kubectl proxy```<br>
+```kubectl proxy``` 
+<br>
 然后就可以在这台机器上访问了，地址如下<br>
 http://localhost:8001/api/v1/namespaces/kubernetes-dashboard/services/https:kubernetes-dashboard:/proxy/<br>
 <br><br>
 目前默认状态下，kubernetes-dashboard并没有对外暴露<br>
 通过命令可查看kubernetes-dashboard相关的service<br>
-```kubectl -n kubernetes-dashboard get svc```<br>
+```kubectl -n kubernetes-dashboard get svc``` 
+<br>
 <img width="700" alt="image" src="https://user-images.githubusercontent.com/1888585/123532688-e634d400-d741-11eb-868b-dbaad2d84624.png">
 <br>
 能看到目前只可内部访问<br><br>
@@ -543,7 +562,8 @@ https://192.168.31.81:30443 <br>
 接下来我们来到了登录环节<br><br>
 首先回到Master机器的终端<br><br>
 
-```cd /var/lib/rancher/k3s/server/manifests/```<br><br>
+```cd /var/lib/rancher/k3s/server/manifests/``` 
+<br><br>
 
 
 来到manifests目录创建dashboard-adminuser.yaml文件<br><br>
@@ -594,7 +614,8 @@ traefik在Github上关于开启Traefik Dashboard相关页面在这里<br><br>
 参考 Exposing the Traefik dashboard 这一段<br>
 <br><br>
 我们回到manifests目录<br>
-```cd /var/lib/rancher/k3s/server/manifests/```<br><br>
+```cd /var/lib/rancher/k3s/server/manifests/``` 
+<br><br>
 创建dashboard.yaml文件<br>
 内容如下<br><br>
 ```
@@ -615,11 +636,13 @@ spec:
 ```
 <br><br>
 这里我们设置了一个traefik的访问域名是 traefik.k3s <br><br>
-```kubectl apply -f dashboard.yaml```<br>
+```kubectl apply -f dashboard.yaml``` 
+<br>
 更新一下<br>
 (以上内容也可以直接在kubernetes dashboard中输入YAML内容那里来执行)<br><br>
 配置一下本地电脑上的host <br>
-```192.168.31.81   traefik.k3s```<br>
+```192.168.31.81   traefik.k3s``` 
+<br>
 <br>
 现在我们可以通过 http://traefik.k3s/dashboard/ 来访问Traefik的WEB UI了。<br>
 <img width="1000" alt="image" src="https://user-images.githubusercontent.com/1888585/123536149-1dfc4580-d75b-11eb-96b8-f29765ecd489.png">
@@ -691,35 +714,49 @@ spec:
           servicePort: 80
 ```
 <br><br>
-```.```再来配置一下本地电脑上的host <br>
-```192.168.31.81   traefik.dracula.io```<br>
+再来配置一下本地电脑上的host <br>
+```192.168.31.81   traefik.dracula.io``` 
+<br>
 <br>
 现在通过浏览器访问 traefik.dracula.io 可以看到Nginx页面。<br>
 <br>
 <img width="800" alt="image" src="https://user-images.githubusercontent.com/1888585/123536213-8fd48f00-d75b-11eb-8954-7a99dadfb33b.png">
 <br><br>
-
+<br><br>
 ## 使用Docker部署Rancher2.5.8
+
+<br><br>
 为了更方便的使用K8S，我们可以部署Rancher作为管理平台来使用。<br><br>
 Rancher官网<br>
-[企业级多集群Kubernetes管理平台](https://www.rancher.cn/products/rancher/)<br>
+[企业级多集群Kubernetes管理平台](https://www.rancher.cn/products/rancher/) 
+<br>
 <br>
 中文文档<br>
-[Rancher 中文文档](https://docs.rancher.cn)<br>
+[Rancher 中文文档](https://docs.rancher.cn) 
+<br>
 <br>
 目前官网上能看到的最新版是v2.5.8，下面在Docker下来进行部署。<br>
 为了省事我就放在四台树莓派中的主节点上了，但是实际操作的需要关注一下端口配置，不要冲突。<br>
 <br>
 我们直接来到dockerhub上去找Rancher的镜像<br>
-<br><br>
-```.```
+<br><br>  
 <img width="1000" alt="image" src="https://user-images.githubusercontent.com/1888585/123742611-8889be80-d8de-11eb-9dad-9d63ad0dc9e3.png">
-<br><br>
+<br> ```　　　　　``` <br> 
 可以看到v2.5.8最新有个v2.5.8-patch2而且第一个刚好就是linux-arm64的，适用于我们的树莓派4arm64位的OS，也就是目前装的Raspbian Buster这个系统。<br>
 <br>
-所以我们直接到Matser那台机器上直接去拉镜像就好<br>
-```docker pull rancher/rancher:v2.5.8-patch2-a44c77e8ddca69155df78c7226f33f388ce8452f-linux-arm64```<br>
+所以我们直接到Matser那台机器上直接去拉镜像就好 <br> 
+``` 
+docker pull rancher/rancher:v2.5.8-patch2-a44c77e8ddca69155df78c7226f33f388ce8452f-linux-arm64 
+``` 
 <br>
+<br><br>
+
+**注意**<br>
+如果不想趟坑，请直接去拉取后面说到的 **v2.5.8** 这个 Tag <br>
+```docker pull rancher/rancher:v2.5.8@sha256:d8802d9fd23eb062ab0a30c7e53f7c995b2e4df981299b6c14d21347f30ceb86```
+<br><br><br>
+
+
 这里多说一下，docker pull 镜像的时候最好提前去dockerhub上查一下Tags。<br>
 很多时候发布版的镜像是同时支持不同的系统的，比如下面这种，我们需要留意一下 OS/ARCH 这里<br>
 <br>
@@ -733,14 +770,16 @@ Rancher官网<br>
 
 然后把上面这段DIGEST的内容复制到 docker pull 命令里的镜像名后面，像这样<br>
 
-```docker pull rancher/rancher:v2.5.8@sha256:d8802d9fd23eb062ab0a30c7e53f7c995b2e4df981299b6c14d21347f30ceb86```<br>
+```docker pull rancher/rancher:v2.5.8@sha256:d8802d9fd23eb062ab0a30c7e53f7c995b2e4df981299b6c14d21347f30ceb86``` 
+<br>
 <br>
 镜像名TAG后面有个 @ 然后才是DIGEST的内容<br>
 <br>
 
 回到我们刚才的rancher:v2.5.8-patch2这里 <br>
 
-```docker pull rancher/rancher:v2.5.8-patch2-a44c77e8ddca69155df78c7226f33f388ce8452f-linux-arm64```<br>
+```docker pull rancher/rancher:v2.5.8-patch2-a44c77e8ddca69155df78c7226f33f388ce8452f-linux-arm64``` 
+<br>
 <br><br>
 镜像拉取下来之后，就可以跑一跑看看了。<br>
 先查看一下镜像，然后用镜像ID跑起来一个容器。这里给Rancher的对外端口是8080和8443<br>
@@ -810,7 +849,8 @@ Rancher官网<br>
 <br><br><br>
 我们回到Master上，查看k3s下的服务状态<br>
 
-```kubectl get deployment -A```<br>
+```kubectl get deployment -A``` 
+<br>
 <br>
 <img width="600" alt="image" src="https://user-images.githubusercontent.com/1888585/123747463-92fb8680-d8e5-11eb-837d-ffe673ab7951.png">
 <br><br>
@@ -818,7 +858,8 @@ Rancher官网<br>
 <br>
 于是查看一下pod的状态<br>
 <br>
-```kubectl get pods -A```<br>
+```kubectl get pods -A``` 
+<br>
 <br>
 <img width="800" alt="image" src="https://user-images.githubusercontent.com/1888585/123747808-f5548700-d8e5-11eb-832a-12d106c409ae.png">
 <br><br>
@@ -841,9 +882,11 @@ Rancher官网<br>
 <br>
 <img width="1100" alt="image" src="https://user-images.githubusercontent.com/1888585/123749102-a4de2900-d8e7-11eb-9d5f-a5a2f77b16c0.png">
 <br><br>
-根本就没有```v2.5.8-patch2-a44c77e8ddca69155df78c7226f33f388ce8452f-head```<br>
+根本就没有```v2.5.8-patch2-a44c77e8ddca69155df78c7226f33f388ce8452f-head``` 
 <br>
-不过我们顺手找到了```v2.5.8-patch2-a44c77e8ddca69155df78c7226f33f388ce8452f-linux-arm64```<br>
+<br>
+不过我们顺手找到了```v2.5.8-patch2-a44c77e8ddca69155df78c7226f33f388ce8452f-linux-arm64``` 
+<br>
 <br>
 这个Tag是我们适用的，那么我们接下来就需要让K3S主节点在执行Rancher导入新集群的命令时使用这个镜像就好了<br>
 <br><br>
@@ -866,11 +909,13 @@ Rancher官网<br>
 <br>
 来到Master里面，去找到manifests目录<br>
 
-```cd /var/lib/rancher/k3s/server/manifests/```<br>
+```cd /var/lib/rancher/k3s/server/manifests/``` 
+<br>
 <br>
 然后创建个yaml文件(这里命名为temp.yaml)，把浏览器里看到的刚才那个问题文件内容复制进去就好。<br>
 
-```vi temp.yaml```<br>
+```vi temp.yaml``` 
+<br>
 
 <br><br>
 <img width="800" alt="image" src="https://user-images.githubusercontent.com/1888585/123751693-947b7d80-d8ea-11eb-8fba-e1c7449236ab.png">
@@ -884,7 +929,8 @@ v2.5.8-patch2-a44c77e8ddca69155df78c7226f33f388ce8452f-linux-arm64<br>
 <br>
 赋权
 <br>
-```chmod 777 -R temp.yaml```<br>
+```chmod 777 -R temp.yaml``` 
+<br>
 <br>
 应用一下<br>
 <br>
@@ -898,9 +944,8 @@ v2.5.8-patch2-a44c77e8ddca69155df78c7226f33f388ce8452f-linux-arm64<br>
 <br>
 如果还有问题，例如cattle-cluster-agent始终会提示 **ErrImagePull** <br>
 那么就要考虑使用更稳定的Tag，如 rancher/rancher:v2.5.8 <br>
-```rancher/rancher:v2.5.8@sha256:d8802d9fd23eb062ab0a30c7e53f7c995b2e4df981299b6c14d21347f30ceb86```<br>
+```rancher/rancher:v2.5.8@sha256:d8802d9fd23eb062ab0a30c7e53f7c995b2e4df981299b6c14d21347f30ceb86```
 <br>
-
 <br>
 <img width="600" alt="image" src="https://user-images.githubusercontent.com/1888585/123753577-98a89a80-d8ec-11eb-9869-dd482141ddfb.png">
 <br><br>
@@ -911,8 +956,9 @@ v2.5.8-patch2-a44c77e8ddca69155df78c7226f33f388ce8452f-linux-arm64<br>
 点开看一下 <br>
 <br>
 <img width="1000" alt="image" src="https://user-images.githubusercontent.com/1888585/123753985-fccb5e80-d8ec-11eb-9c88-eca8995e401a.png">
-<br><br>
-点击上面的**仪表盘** 我们的节点机和部署过的服务都可以在这里看到了<br>
+<br>
+<br>
+点击上面的 **仪表盘** 我们的节点机和部署过的服务都可以在这里看到了<br>
 <br>
 <img width="1000" alt="image" src="https://user-images.githubusercontent.com/1888585/123754354-5f245f00-d8ed-11eb-8d53-fdb09a9e9aa3.png">
 <br><br>
